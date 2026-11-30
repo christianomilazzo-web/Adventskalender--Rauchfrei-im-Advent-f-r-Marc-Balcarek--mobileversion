@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Adventus Sine Fumo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{--g:#e6c27a;--g2:#ffe3a3;--cr:#f8f2e4}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{touch-action:manipulation}
+    body{min-height:100vh;min-height:100dvh;font-family:'Inter',system-ui,sans-serif;color:var(--cr);background:#112645;padding-bottom:48px;overflow-x:hidden}
+    #winterScene,#catoLayer,#snowCanvas,#fxCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+    #winterScene{z-index:0}#snowCanvas{z-index:1}#catoLayer{z-index:35;display:none}
+    body.cato-active #catoLayer{display:block}
+    .santa-fly{animation:flyS 28s linear infinite}
+    @keyframes flyS{0%{transform:translate(-280px,14px)}50%{transform:translate(720px,-16px)}100%{transform:translate(1760px,8px)}}
+    .santa-fly-m{animation:flySM 13s linear infinite}
+    @keyframes flySM{0%{transform:translate(390px,10px)}50%{transform:translate(680px,-10px)}100%{transform:translate(990px,6px)}}
+    .mtn-sled-fly{animation:mtnS 9s ease-in-out infinite}
+    @keyframes mtnS{0%{transform:translate(690px,375px) rotate(22deg);opacity:0}12%,85%{opacity:1}100%{transform:translate(895px,495px) rotate(24deg);opacity:0}}
+    .mtn-sled-m{animation:mtnSM 7.5s ease-in-out infinite}
+    @keyframes mtnSM{0%{transform:translate(650px,380px) rotate(20deg);opacity:0}15%,85%{opacity:1}100%{transform:translate(840px,485px) rotate(22deg);opacity:0}}
+    .bird-flap{animation:flp .9s ease-in-out infinite alternate;transform-origin:center}
+    @keyframes flp{from{transform:scaleY(1)}to{transform:scaleY(.6)}}
+    .shoot{animation:sh 9s ease-in-out infinite;opacity:0}
+    @keyframes sh{0%,72%,100%{opacity:0}76%{opacity:1}88%{transform:translate(220px,95px);opacity:0}}
+    .tw{animation:tw 2.1s ease-in-out infinite alternate}.tw2{animation:tw 2.9s ease-in-out infinite alternate-reverse}
+    @keyframes tw{from{opacity:.42}to{opacity:1}}
+    .sp1{animation:stA 3.6s ease-out infinite}.sp2{animation:stB 3.6s ease-out 1.1s infinite}.sp3{animation:stA 3.6s ease-out 2.3s infinite}
+    @keyframes stA{0%{transform:translate(0,0) scale(.55);opacity:.62}50%{transform:translate(-4px,-16px) scale(1.05);opacity:.38}100%{transform:translate(3px,-34px) scale(1.5);opacity:0}}
+    @keyframes stB{0%{transform:translate(0,0) scale(.5);opacity:.58}50%{transform:translate(5px,-17px) scale(1.1);opacity:.34}100%{transform:translate(-3px,-36px) scale(1.6);opacity:0}}
+    .dk1{animation:soA 1.8s ease-out infinite}.dk2{animation:soB 1.8s ease-out .55s infinite}.dk3{animation:soA 1.8s ease-out 1.1s infinite}
+    @keyframes soA{0%{transform:translate(0,0) scale(.5);opacity:.94}55%{transform:translate(-5px,-20px) scale(1.15);opacity:.72}100%{transform:translate(6px,-42px) scale(1.7);opacity:0}}
+    @keyframes soB{0%{transform:translate(0,0) scale(.45);opacity:.9}55%{transform:translate(6px,-22px) scale(1.2);opacity:.68}100%{transform:translate(-4px,-44px) scale(1.75);opacity:0}}
+    .smoke-target{pointer-events:all;cursor:pointer}.smoke-target:hover{filter:drop-shadow(0 0 8px #ffe3a3)}
+    .chimney-cap.sooty{fill:#1b1e24!important;stroke:#3d4452!important}
+    .cato-spark{animation:spO .45s ease-out forwards;pointer-events:none}
+    @keyframes spO{from{transform:scale(.4);opacity:1}to{transform:scale(2.1);opacity:0}}
+
+    .top-bar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px}
+    .music-pill{background:linear-gradient(135deg,rgba(16,32,54,.84),rgba(10,20,36,.88));backdrop-filter:blur(7px);border:1px solid rgba(230,194,122,.48);color:var(--g2);padding:8px 14px;border-radius:999px;font-size:.82rem;font-weight:600;cursor:pointer;min-height:38px}
+    .cato-bar{display:none;position:sticky;top:10px;z-index:44;max-width:980px;margin:0 auto 10px;background:linear-gradient(135deg,rgba(116,24,30,.96),rgba(20,30,48,.97));border:2px solid var(--g2);border-radius:18px;padding:10px 14px;box-shadow:0 16px 40px rgba(0,0,0,.6);gap:10px;align-items:center;flex-wrap:wrap}
+    body.cato-active .cato-bar{display:flex}
+    .cato-avatar{width:42px;height:42px;flex-shrink:0;border-radius:50%;background:rgba(255,227,163,.16);border:1.5px solid var(--g2)}
+    .cato-msg{flex:1;min-width:180px;font-size:.86rem;line-height:1.3;color:#fff7e2}
+    .cato-msg strong{color:var(--g2);font-family:'Cinzel',serif}
+    .cato-badges,.stats-row,.bottom-progress-row,.modal-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .cato-count{background:rgba(0,0,0,.38);border:1px solid var(--g);color:var(--g2);padding:5px 10px;border-radius:999px;font-weight:700;font-size:.8rem}
+    .admin-btn{background:rgba(255,255,255,.1);border:1px solid rgba(230,194,122,.45);color:var(--cr);padding:7px 11px;border-radius:10px;font-size:.8rem;cursor:pointer}
+
+    .container{position:relative;z-index:2;max-width:1040px;margin:0 auto;padding:16px 14px 36px}
+    .hero,.rome-card,.savings-card,.door-grid,.bottom-results,.emergency-row{transition:opacity .32s ease}
+    body.cato-active .hero,body.cato-active .rome-card,body.cato-active .savings-card,body.cato-active .door-grid,body.cato-active .bottom-results,body.cato-active .emergency-row{opacity:.04;pointer-events:none}
+
+    .hero,.rome-card{background:linear-gradient(145deg,rgba(16,32,54,.78),rgba(10,20,36,.84));backdrop-filter:blur(7px);border:1px solid rgba(230,194,122,.38);border-radius:22px;padding:20px;margin-bottom:16px}
+    .hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+    @media(max-width:820px){.hero{grid-template-columns:1fr;text-align:center}.stats-row{justify-content:center}}
+    .eyebrow{font-family:'Cinzel',Georgia,serif;letter-spacing:.14em;text-transform:uppercase;font-size:.74rem;color:var(--g);margin-bottom:6px}
+    h1{font-family:'Cinzel',Georgia,serif;font-size:clamp(1.65rem,5vw,2.55rem);font-weight:800;color:var(--g2);margin-bottom:14px}
+    .stat-badge{background:rgba(255,255,255,.08);border:1px solid rgba(230,194,122,.3);padding:7px 12px;border-radius:14px;font-size:.83rem}.stat-badge strong{color:var(--g2)}
+    .today-cta{margin-top:12px;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#c94238,#9c2323);border:1px solid rgba(255,227,163,.55);color:#fff8eb;padding:11px 18px;border-radius:999px;font-weight:600;font-size:.9rem;cursor:pointer;box-shadow:0 8px 22px rgba(168,44,44,.45)}
+    .emblems-panel{display:flex;gap:12px;justify-content:center;flex-wrap:nowrap}
+    .emblem-box{background:rgba(7,14,24,.55);border:1px solid rgba(230,194,122,.28);border-radius:16px;padding:10px 8px;text-align:center;width:138px}
+    .emblem-label{margin-top:4px;font-size:.71rem;color:var(--g);font-weight:600}
+
+    .rome-head,.savings-head,.bottom-results-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+    .rome-title,.savings-title{font-family:'Cinzel',Georgia,serif;font-size:1rem;color:var(--g2);font-weight:700}
+    .savings-title{color:#b7f5d4}
+    .rome-rank-pill{font-size:.8rem;font-weight:700;color:#141a24;background:linear-gradient(135deg,#ffe3a3,#d6a84f);padding:4px 11px;border-radius:999px}
+    .road-stage{position:relative;height:158px;margin-bottom:12px;overflow:visible}
+    .road-walker-zone{position:absolute;left:24px;right:74px;bottom:24px;height:124px}
+    .senator-wrap{position:absolute;bottom:0;left:0%;width:44px;transform:translateX(-50%);transition:left 1.15s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;align-items:center;z-index:4}
+    .senator-bubble{position:absolute;bottom:100%;margin-bottom:6px;width:max-content;max-width:min(260px,56vw);white-space:normal;line-height:1.25;background:rgba(15,24,40,.94);border:1px solid var(--g);color:var(--g2);font-size:.68rem;font-weight:700;padding:4px 9px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+    .senator-bubble.pos-left{left:-14px;right:auto;transform:none;text-align:left}
+    .senator-bubble.pos-mid{left:50%;right:auto;transform:translateX(-50%);text-align:center}
+    .senator-bubble.pos-right{right:-14px;left:auto;transform:none;text-align:right}
+    .senator-scaler{transform-origin:center bottom;transition:transform .65s cubic-bezier(.22,1,.36,1)}
+    .senator-svg{width:44px;height:56px;overflow:visible;display:block}
+    .senator-wrap.is-walking .senator-svg{animation:bob .28s ease-in-out infinite alternate}
+    .senator-wrap.is-walking .leg-l{animation:stL .28s ease-in-out infinite alternate;transform-origin:17px 44px}
+    .senator-wrap.is-walking .leg-r{animation:stR .28s ease-in-out infinite alternate;transform-origin:25px 44px}
+    .senator-wrap.is-triumph .senator-svg{animation:trJ .9s ease-in-out infinite alternate}
+    @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+    @keyframes stL{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+    @keyframes stR{from{transform:rotate(18deg)}to{transform:rotate(-18deg)}}
+    @keyframes trJ{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+    .road-beam-wrap{position:absolute;left:16px;right:62px;bottom:12px;height:12px;background:rgba(255,255,255,.12);border-radius:999px;border:1px solid rgba(230,194,122,.28)}
+    .road-beam-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#c94238,#e6c27a,#fff0bd);box-shadow:0 0 14px rgba(255,227,163,.65);transition:width 1.15s cubic-bezier(.22,1,.36,1);position:relative}
+    .road-beam-fill::after{content:"➤";position:absolute;right:-8px;top:50%;transform:translateY(-52%);color:var(--g2);font-size:15px}
+    .rome-gate{position:absolute;right:2px;bottom:8px;width:68px;height:76px;z-index:3}
+    .cursus-bar{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+    @media(max-width:860px){.cursus-bar{grid-template-columns:repeat(4,1fr)}}@media(max-width:350px){.cursus-bar{grid-template-columns:repeat(2,1fr)}}
+    .cursus-step{background:rgba(255,255,255,.05);border:1px solid rgba(230,194,122,.2);border-radius:10px;padding:6px 3px;text-align:center;font-size:.66rem;color:#b2becd;transition:.35s}
+    .cursus-step strong{display:block;font-family:'Cinzel',serif;font-size:.68rem;color:#d7e0eb}
+    .cursus-step.done{background:rgba(230,194,122,.16);border-color:rgba(230,194,122,.6);color:var(--cr)}.cursus-step.done strong{color:var(--g2)}
+    .cursus-step.current{background:linear-gradient(135deg,rgba(201,66,56,.38),rgba(230,194,122,.28));border-color:var(--g2)}
+
+    .savings-card,.bottom-results{background:linear-gradient(135deg,rgba(20,52,42,.76),rgba(13,26,44,.82));backdrop-filter:blur(7px);border:1px solid rgba(132,219,174,.38);border-radius:20px;padding:16px 18px;margin-bottom:16px}
+    .bottom-results{margin-top:24px;margin-bottom:0}.bottom-progress-row{margin-bottom:12px}.savings-basis{font-size:.75rem;color:#c1d3c9}
+    .savings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .saving-item{background:rgba(7,16,26,.55);border:1px solid rgba(230,194,122,.25);border-radius:14px;padding:11px 8px;text-align:center}
+    .saving-num{font-family:'Cinzel',Georgia,serif;font-size:clamp(1.2rem,4vw,1.5rem);font-weight:800;color:var(--g2)}.saving-lbl{font-size:.79rem;color:#e2ebe5;margin-top:3px;line-height:1.25}
+    .emergency-row{display:flex;justify-content:center;margin-bottom:16px}
+    .emergency-btn{background:linear-gradient(135deg,#c92a2a,#8a151b);border:2px solid var(--g2);color:#fff7e6;padding:12px 20px;border-radius:999px;font-weight:700;font-size:.92rem;cursor:pointer;box-shadow:0 8px 24px rgba(180,30,30,.45)}
+
+    .door-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    @media(max-width:900px){.door-grid{grid-template-columns:repeat(3,1fr);gap:12px}}@media(max-width:560px){.door-grid{grid-template-columns:repeat(2,1fr);gap:10px}}
+    .door-card{position:relative;height:160px;perspective:1000px;cursor:pointer;user-select:none}
+    .door-inside{position:absolute;inset:0;border-radius:18px;background:radial-gradient(circle,rgba(230,194,122,.28),rgba(14,28,46,.9));backdrop-filter:blur(5px);border:1px solid rgba(230,194,122,.6);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px 8px;text-align:center}
+    .inside-top{font-family:'Cinzel',Georgia,serif;font-size:.8rem;font-weight:800;color:var(--g2)}
+    .inside-quote{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:.86rem;line-height:1.2;color:#fff5db;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .inside-replay{font-size:.67rem;color:var(--g);background:rgba(230,194,122,.16);padding:3px 9px;border-radius:999px;border:1px solid rgba(230,194,122,.38)}
+    .door-front{position:absolute;inset:0;border-radius:18px;background:linear-gradient(155deg,rgba(24,48,78,.86),rgba(14,28,48,.9));backdrop-filter:blur(5px);border:1.5px solid rgba(230,194,122,.42);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;transform-origin:left center;transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .4s;backface-visibility:hidden}
+    .door-card[data-tier="weekend"] .door-front{background:linear-gradient(155deg,rgba(72,28,42,.88),rgba(34,20,38,.9))}
+    .door-card[data-tier="nikolaus"] .door-front{background:linear-gradient(145deg,rgba(122,30,38,.9),rgba(52,20,30,.92));border:2px solid #f0cb7d}
+    .door-card[data-tier="saturnalia"] .door-front{background:linear-gradient(145deg,rgba(66,48,22,.88),rgba(32,26,22,.9));border:1.5px solid var(--g)}
+    .door-card[data-tier="finale"] .door-front{background:linear-gradient(140deg,rgba(88,60,18,.9),rgba(116,28,34,.9) 55%,rgba(26,56,42,.9));border:2px solid var(--g2)}
+    .door-card.is-opened .door-front{transform:rotateY(-108deg);opacity:0;pointer-events:none}
+    .door-card.is-today .door-front{border:2px solid var(--g2);box-shadow:0 0 20px rgba(255,227,163,.5)}
+    .door-card.is-locked .door-front{filter:saturate(.85)}
+    .door-card.shake{animation:shk .4s ease}@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+    .door-num{font-family:'Cinzel',Georgia,serif;font-size:2.15rem;font-weight:800;color:var(--g2)}
+    .door-roman{font-family:'Cinzel',Georgia,serif;font-size:.68rem;letter-spacing:.14em;color:rgba(230,194,122,.85);margin-top:2px}
+    .door-status-pill{margin-top:7px;font-size:.68rem;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.32);color:#e4eaf2}
+    .door-card.is-today .door-status-pill{background:rgba(230,194,122,.22);border:1px solid var(--g2);color:var(--g2);font-weight:700}
+    .door-corner-ribbon{position:absolute;top:8px;right:9px;font-size:.82rem}
+    .wax-seal{position:absolute;bottom:8px;right:8px;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e03a3a,#96171d 65%,#5e0a0e);box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 1px 2px rgba(255,190,190,.45),0 0 0 2px rgba(120,16,22,.85);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:.48rem;font-weight:800;color:var(--g2);transform:rotate(-8deg)}
+    .wax-seal::before{content:"";position:absolute;inset:3px;border-radius:50%;border:1px solid rgba(255,227,163,.55)}
+    .hi .wax-seal{width:35px;height:35px;font-size:.51rem;box-shadow:0 3px 10px rgba(0,0,0,.7),0 0 0 2px #e6c27a,inset 0 1px 3px rgba(255,210,170,.55)}
+
+    .modal-overlay{position:fixed;inset:0;background:rgba(5,10,18,.84);backdrop-filter:blur(8px);z-index:50;display:none;align-items:center;justify-content:center;padding:12px}.modal-overlay.open{display:flex}#fxCanvas{z-index:51}
+    .modal-card{position:relative;z-index:52;width:100%;max-width:600px;max-height:92dvh;overflow-y:auto;background:linear-gradient(160deg,#15253a,#0d1826);border:1.5px solid var(--g);border-radius:22px;padding:22px 18px 20px}
+    .modal-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:var(--cr);font-size:1rem;cursor:pointer}
+    .modal-badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--g2);background:rgba(230,194,122,.14);border:1px solid rgba(230,194,122,.4);padding:5px 11px;border-radius:999px;margin-bottom:8px}
+    .modal-emblem{font-size:2.5rem;margin:2px 0}.modal-title{font-family:'Cinzel',Georgia,serif;font-size:clamp(1.2rem,4.5vw,1.45rem);color:#fff5db;margin-bottom:12px}
+    .smoke-free-box{background:rgba(31,79,60,.45);border:1px solid rgba(114,214,165,.42);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+    .smoke-free-pill{font-weight:700;color:#9ff2c7;font-size:.88rem;margin-bottom:4px}.smoke-free-text{font-size:.9rem;line-height:1.48}.smoke-savings-line{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(159,242,199,.28);font-size:.83rem;color:var(--g2)}
+    .latin-box{background:rgba(248,242,228,.06);border-left:3px solid var(--g);border-radius:0 14px 14px 0;padding:11px 14px;margin-bottom:10px}
+    .latin-quote{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:1.2rem;color:var(--g2);margin-bottom:3px}.latin-trans{font-size:.84rem;color:#d6d0c3}
+    .bonus-box{background:rgba(168,44,44,.14);border:1.5px solid rgba(230,194,122,.48);border-radius:16px;padding:13px 14px;margin-bottom:14px}
+    .bonus-label{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--g);margin-bottom:5px}.bonus-question{font-weight:600;color:#fff6e2;margin-bottom:9px;line-height:1.4;font-size:.92rem}
+    .quiz-options{display:flex;flex-direction:column;gap:8px}.quiz-opt{text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(230,194,122,.3);color:var(--cr);padding:11px 12px;border-radius:12px;font-size:.88rem;cursor:pointer;min-height:44px}
+    .quiz-opt.is-correct{background:rgba(46,139,87,.45);border-color:#8ce9b5;font-weight:600}.quiz-opt.is-wrong{background:rgba(180,46,46,.4);border-color:#f08a8a}
+    .quiz-feedback{margin-top:9px;font-size:.86rem;line-height:1.45;color:var(--g2)}.breathe-wrap{text-align:center;margin-top:8px}
+    .breathe-circle{width:84px;height:84px;margin:10px auto;border-radius:50%;background:radial-gradient(circle,rgba(255,227,163,.45),rgba(230,194,122,.12));border:2px solid var(--g2);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;transition:transform 3.8s ease-in-out}
+    .modal-actions{justify-content:flex-end}.btn-primary{background:var(--g);color:#141a24;border:none;padding:11px 18px;border-radius:999px;font-weight:700;cursor:pointer;min-height:42px}
+    .btn-secondary{background:rgba(255,255,255,.08);color:var(--cr);border:1px solid rgba(255,255,255,.22);padding:10px 14px;border-radius:999px;font-weight:600;cursor:pointer;min-height:42px}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#0f1c2e;border:1px solid var(--g);padding:11px 18px;border-radius:14px;opacity:0;transition:.3s;z-index:60;max-width:92vw;text-align:center;font-size:.88rem}.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+    @media(max-width:600px){
+      .container{padding:12px 10px 30px}.hero,.rome-card,.savings-card,.bottom-results{padding:16px 13px;border-radius:18px;margin-bottom:13px}.emblem-box{width:128px;padding:9px 6px}
+      .road-stage{height:152px}.road-walker-zone{left:20px;right:60px}.road-beam-wrap{left:14px;right:52px}.rome-gate{width:56px;height:66px}
+      .savings-grid{grid-template-columns:1fr 1fr}.saving-item:first-child{grid-column:span 2}.door-card{height:146px}.door-num{font-size:1.95rem}
+      .cato-bar{margin:6px 10px 10px;padding:8px 11px;border-radius:14px}.cato-avatar{width:34px;height:34px}.cato-msg{font-size:.79rem;min-width:140px}.modal-actions{flex-direction:column;align-items:stretch}
+    }
+    #printCert{display:none}
+    @media print{body>*:not(#printCert){display:none!important}body{background:#fff!important;color:#1b1b1b!important;padding:0!important}#printCert{display:block!important;border:8px double #b68938;padding:40px 34px;margin:20px;text-align:center;font-family:'Cormorant Garamond',Georgia,serif}#printCert h2{font-family:'Cinzel',Georgia,serif;font-size:28pt;color:#7a1d1d;margin-bottom:10px}#printCert p{font-size:14.5pt;line-height:1.55;margin:10px 0}#printCert .cert-latin{font-style:italic;font-size:17pt;color:#8c6520;margin:18px 0}#printCert .cert-stats{margin:18px auto;padding:14px 18px;border:1.5px solid #b68938;max-width:520px;background:#fcf8ee;font-size:13pt}}
+  </style>
+</head>
+<body>
+  <svg id="winterScene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <canvas id="snowCanvas"></canvas>
+  <svg id="catoLayer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"></svg>
+  <audio id="bgSong" loop preload="auto"></audio>
+
+  <div class="cato-bar" id="catoBar">
+    <svg class="cato-avatar" viewBox="0 0 46 46"><path d="M9,46 L13,27 L33,27 L37,46 Z" fill="#f5efe0" stroke="#e6c27a" stroke-width="1.2"/><path d="M19,27 L27,27 L29,46 L21,46 Z" fill="#a82c2c"/><circle cx="23" cy="17" r="9.5" fill="#f0c39c"/><path d="M14,15 Q23,6 32,15" fill="#7d6e63"/><line x1="17" y1="13" x2="21.5" y2="15" stroke="#4a3022" stroke-width="1.6" stroke-linecap="round"/><line x1="29" y1="13" x2="24.5" y2="15" stroke="#4a3022" stroke-width="1.6" stroke-linecap="round"/><circle cx="19.5" cy="16.5" r="1.2" fill="#1e2430"/><circle cx="26.5" cy="16.5" r="1.2" fill="#1e2430"/><path id="catoMouth" d="M19,21.5 Q23,19.5 27,21.5" fill="none" stroke="#5c2822" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <div class="cato-msg" id="catoMsg"><strong>Cato Censorius:</strong> Halt, Marc! Erst den Qualm vernichten – <em>Ceterum censeo fumum esse delendum!</em></div>
+    <div class="cato-badges"><span class="cato-count" id="catoCount">Rauch-Quellen übrig: 0</span><span class="cato-count" id="catoTimer" style="display:none;">⏱️ 60s</span><button class="admin-btn" id="catoWaveBtn" type="button" style="display:none;">⚡ Nächste Welle</button><button class="admin-btn" id="catoCancelBtn" type="button">✕ Schließen</button></div>
+  </div>
+
+  <div class="container">
+    <div class="top-bar"><button class="music-pill" id="musicBtn" type="button">🎵 Musik starten</button><button class="music-pill" id="muteBtn" type="button">🔊 Ton</button></div>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Advent 2026 · Rauchfreier Triumphpfad</div>
+        <h1>Adventus Sine Fumo</h1>
+        <div class="stats-row"><div class="stat-badge" id="progressStat"></div><div class="stat-badge" id="adventDaysStat"></div><div class="stat-badge" id="countdownStat">⏳ Lade Datum…</div></div>
+        <button class="today-cta" id="todayBtn" type="button" style="display:none;">✨ Heutiges Türchen öffnen</button>
+      </div>
+      <div class="emblems-panel">
+        <div class="emblem-box"><svg id="wreathSvg" viewBox="0 0 140 120" width="110" height="94"></svg><div class="emblem-label" id="wreathLabel">Adventskranz</div></div>
+        <div class="emblem-box"><svg id="laurelSvg" viewBox="0 0 120 120" width="96" height="96"></svg><div class="emblem-label">Corona Triumphalis</div></div>
+      </div>
+    </section>
+
+    <section class="rome-card">
+      <div class="rome-head"><div class="rome-title">🏛️ Aufstieg bis zu den Toren von Rom</div><div class="rome-rank-pill" id="romeRankPill">Servus</div></div>
+      <div class="road-stage">
+        <div class="road-walker-zone"><div class="senator-wrap" id="senatorWrap"><div class="senator-bubble pos-left" id="senatorBubble">Noch hustet der Sklave…</div><div class="senator-scaler" id="senatorScaler"><svg class="senator-svg" id="senatorSvg" viewBox="0 0 44 56"></svg></div></div></div>
+        <div class="road-beam-wrap"><div class="road-beam-fill" id="roadBeamFill"></div></div>
+        <svg class="rome-gate" id="romeGateSvg" viewBox="0 0 72 80"></svg>
+      </div>
+      <div class="cursus-bar" id="cursusBarTop"></div>
+    </section>
+
+    <section class="savings-card">
+      <div class="savings-head"><div class="savings-title">💰 Ersparnisrechner (ab 1. Verzicht · vorher 0,00 €)</div><div class="savings-basis" id="savingsBasis"></div></div>
+      <div class="savings-grid">
+        <div class="saving-item"><div class="saving-num" id="saveEuro">0,00 €</div><div class="saving-lbl">Bargeld gespart</div></div>
+        <div class="saving-item"><div class="saving-num" id="saveBooks">0</div><div class="saving-lbl" id="saveBooksLbl">Gute Bücher fürs Studium</div></div>
+        <div class="saving-item"><div class="saving-num" id="saveWine">0</div><div class="saving-lbl" id="saveWineLbl">Alkoholfreie Glühweintassen auf dem Markt</div></div>
+      </div>
+    </section>
+
+    <div class="emergency-row"><button class="emergency-btn" id="emergencyBtn" type="button">🆘 Akuter Schmacht-Alarm (Cato rufen)</button></div>
+    <main class="door-grid" id="doorGrid"></main>
+
+    <section class="bottom-results">
+      <div class="bottom-results-head"><div class="savings-title">🏆 Beide Ergebnisse &amp; Aufstieg im Überblick</div><button class="admin-btn" id="scrollTopBtn" type="button">⬆ Nach oben</button></div>
+      <div class="bottom-progress-row"><div class="stat-badge" id="bottomProgressStat"></div><div class="stat-badge" id="bottomAdventDaysStat"></div><div class="stat-badge" id="bottomRankStat"></div></div>
+      <div class="cursus-bar" id="cursusBarBottom" style="margin-bottom:14px;"></div>
+      <div class="savings-grid">
+        <div class="saving-item"><div class="saving-num" id="bottomSaveEuro">0,00 €</div><div class="saving-lbl">Bargeld gespart</div></div>
+        <div class="saving-item"><div class="saving-num" id="bottomSaveBooks">0</div><div class="saving-lbl" id="bottomSaveBooksLbl">Gute Bücher fürs Studium</div></div>
+        <div class="saving-item"><div class="saving-num" id="bottomSaveWine">0</div><div class="saving-lbl" id="bottomSaveWineLbl">Alkoholfreie Glühweintassen auf dem Markt</div></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="modal-overlay" id="modalOverlay">
+    <canvas id="fxCanvas"></canvas>
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div style="text-align:center;"><span class="modal-badge" id="mBadge"></span><br /><div class="modal-emblem" id="mEmblem"></div><h2 class="modal-title" id="mTitle"></h2></div>
+      <div class="smoke-free-box"><div class="smoke-free-pill" id="mSmokePill"></div><p class="smoke-free-text" id="mSmokeText"></p><div class="smoke-savings-line" id="mSavingsLine"></div></div>
+      <div class="latin-box"><div class="latin-quote" id="mLatin"></div><div class="latin-trans" id="mLatinTrans"></div></div>
+      <div class="bonus-box" id="mBonusBox"></div>
+      <div class="modal-actions"><button class="btn-secondary" id="mReplay" type="button">✨ Animation nochmal</button><button class="btn-secondary" id="mPrintBtn" type="button" style="display:none;">📜 Urkunde drucken / PDF</button><button class="btn-primary" id="mDone" type="button">Schließen</button></div>
+    </div>
+  </div>
+  <div id="printCert"></div>
+
+  <script>
+    const BG_MP3_URL="https://raw.githubusercontent.com/christianomilazzo-web/Audi-Weihnachtskalender/8245d90ffa2da9b6906cb314dd4a177313b2d2d5/Ruachfrei%20im%20advent%201%20Zuschnitt.mp3";
+    const CALENDAR_CONFIG={recipientName:"Marc Balcarek",year:2026,smokeFreeStartDate:"2026-11-29",savings:{packPriceEuro:9,bookPriceEuro:18,mulledWinePriceEuro:4.5},adventSundays:[{year:2026,month:11,day:29},{year:2026,month:12,day:6},{year:2026,month:12,day:13},{year:2026,month:12,day:20}]};
+    const CURSUS_RANKS=[
+      {min:0,title:"Servus",sub:"Start (0)",bubble:"Noch hustet der Sklave…",scale:.95},
+      {min:2,title:"Libertus",sub:"Ab 2",bubble:"Freigelassen! Sogar die Lunge trägt jetzt den Pileus!",scale:1.01},
+      {min:5,title:"Civis Romanus",sub:"Ab 5",bubble:"Riecht ihr das? Das ist Zimt, kein Aschenbecher!",scale:1.07},
+      {min:9,title:"Quästor",sub:"Ab 9",bubble:"Die Staatskasse quillt über (9 € pro Tag)!",scale:1.13},
+      {min:13,title:"Ädil",sub:"Ab 13",bubble:"Brot und Spiele – aber ohne Rauchzeichen!",scale:1.19},
+      {min:16,title:"Prätor",sub:"Ab 16",bubble:"Urteil: Lebenslanges Rauchverbot!",scale:1.25},
+      {min:20,title:"Konsul",sub:"Ab 20",bubble:"Veto gegen jedes Nikotin!",scale:1.31},
+      {min:24,title:"Triumphator",sub:"24 · Rom!",bubble:"IO TRIUMPHE! Selbst Caesar wäre neidisch!",scale:1.38}
+    ];
+    const ORACLE_LINES=["„Perfer et obdura, multo graviora tulisti.“ – Halte durch, du hast schon Schwereres gemeistert! (Ovid)","„Sapere aude!“ – Habe Mut, dich deines eigenen klaren Kopfes zu bedienen! (Horaz)","„Fortis imaginatio generat casum.“ – Wer sich seinen Erfolg fest vorstellt, macht ihn wahr!","„Nulla dies sine victoria.“ – Kein Tag ohne einen kleinen Sieg über alte Gewohnheiten!","„Memento te triumphare!“ – Denk daran: Heute bist du der Triumphator!"];
+    const STOIC_QUOTES=["Cato: „Ceterum censeo fumum esse delendum – und du hast ihn gerade vernichtet!“","Seneca: „Sich selbst zu beherrschen ist die größte Herrschaft. Stark durchgehalten, Marc!“","Mark Aurel: „Du hast Macht über deinen Geist – nicht über Reize von außen. Du bist frei!“","Epiktet: „Kein Verlangen dauert ewig – nach 60 Sekunden gehört der Sieg wieder dir!“"];
+    const D=(d,t,a,bg,ti,l,lt,m,bn)=>({day:d,tier:t,anim:a,badge:bg,title:ti,latin:l,latinTranslation:lt,smokeFreeMessage:m,bonus:bn});
+    const br=(l,t,x)=>({type:"breathe",label:l,title:t,text:x}), q=(qu,op,ci,ex)=>({type:"quiz",question:qu,options:op,correctIndex:ci,explanation:ex}), fc=(l,t,x)=>({type:"fact",label:l,title:t,text:x}), or=(l,t,x)=>({type:"oracle",label:l,title:t,text:x});
+    const ADVENT_DOORS=[
+      D(1,"standard","snowfall","Tag 1 · Auftakt & Atempause","Das erste Dezember-Türchen ist offen!","Dimidium facti, qui coepit, habet.","Wer begonnen hat, hat schon die Hälfte der Tat vollbracht. (Horaz, Ep. 1,2,40)","Ja, Marc – du bist seit dem 1. Advent rauchfrei! Dein Körper atmet bereits spürbar freier durch.",br("🌬️ Stoische Atempause","Kurz frei durchatmen (ohne Rauch!)","‚Decem‘ = zehn: Im ältesten römischen Kalender war der Dezember der 10. Monat (ab März). Nimm dir 3 ruhige Atemzüge:")),
+      D(2,"standard","snowfall","Tag 2 · Historisches Mini-Quiz","Wenn der Dezember wieder duftet","Gradatim vincimus.","Schritt für Schritt siegen wir.","Auch am 2. Dezember rauchfrei! Geschmacks- und Geruchssinn erholen sich rasant – Zimt und Winterluft riechen intensiver.",q("Welches große Fest feierten die Römer im Dezember, lange bevor Weihnachten entstand?",["Die Lupercalia (Februar)","Die Saturnalia (ab 17. Dezember)","Die Floralia (April)"],1,"Optime! Ab dem 17. Dezember feierte Rom die Saturnalien – ein Winter-, Lichter- und Schenkfest.")),
+      D(3,"laurel","laurel","Tag 3 · Lorbeer & Atempause","Das dritte goldene Lorbeerblatt","Per aspera ad astra.","Durch Mühsal zu den Sternen.","Weiterhin standhaft geblieben! Jedes Verlangen, das du vorbeiziehen lässt, schwächt die alte Gewohnheit dauerhaft.",br("🏛️ Stoische Atempause","Corona Triumphalis – Ruhiger Fokus","Im antiken Rom schmückte der Lorbeerkranz siegreiche Feldherren. Wenn kurz Unruhe kommt, atme 3 Mal ruhig ein und aus:")),
+      D(4,"standard","hearth","Tag 4 · Barbaratag & Quiz","Was im Winter still erblüht","Sub nive floret spes.","Unter dem Schnee erblüht die Hoffnung.","Am Barbaratag schneidet man Kirschzweige, damit sie bis Heiligabend aufblühen – genau wie deine Lunge gerade aufblüht!",q("Wie hieß der 4. Dezember im klassischen römischen Kalender-System?",["Pridie Nonas Decembres (Tag vor den Nonen)","Kalendae Decembres (1. Dezember)","Idus Decembres (13. Dezember)"],0,"Genau! Im Dezember lagen die Nonen auf dem 5. Tag – der 4. Dezember war ‚pridie Nonas Decembres‘.")),
+      D(5,"weekend","weekend","★ Adventswochenende · Tag 5 ★","Hoch die Tassen zum Wochenende!","Otium cum dignitate.","Muße in Würde. (nach Cicero, Pro Sestio 98)","Eine volle Woche seit dem 1. Advent geschafft! Auch am Adventswochenende rauchfrei geblieben – das verdient eine stolze Feier.",q("Welcher antike Herrscher benannte eine Stadt nach seinem Pferd Bukephalos?",["Philipp II. von Makedonien","Alexander der Große","Pyrrhos von Epirus"],1,"Richtig! Nach der Schlacht am Hydaspes (326 v. Chr.) gründete Alexander III. ‚Bukephala‘ zu Ehren seines Streitrosses.")),
+      D(6,"nikolaus","nikolaus","★ HIGHLIGHT · 2. Advent & Nikolaus ★","Doppelfest: 2. Advent & Nikolaus!","Virtus praemium est optimum.","Tapferkeit und Haltung sind der beste Lohn. (nach Plautus)","Schon der 2. Advent & Nikolaustag rauchfrei – und heute brennt die zweite Kerze am Kranz! Du hältst großartig durch, Marc!",q("Bischof Nikolaus von Myra lebte Anfang des 4. Jh. n. Chr. Wo lag das antike Myra?",["In Lykien (Südküste der Türkei)","In Gallia Narbonensis (Südfrankreich)","In Kyrenaika (Libyen)"],0,"Perfekt! Myra lag in Lykien (Provinz des Römischen Reiches unter Konstantin dem Großen, heute Demre).")),
+      D(7,"laurel","laurel","Tag 7 · Stoische Atempause","Steter Tropfen höhlt den Stein","Gutta cavat lapidem.","Steter Tropfen höhlt den Stein. (Ovid, Pont. 4,10,5)","Eine ganze Dezemberwoche hinter dir! Dein Kreislauf arbeitet ruhiger, und jeder Winterspaziergang fällt leichter.",br("🏛️ Stoische Atempause","Atme wie Mark Aurel","‚Schau nach innen! Dort ist die Quelle des Guten.‘ Nimm dir kurz Zeit für 3 ruhige Atemzüge ganz ohne Nikotin:")),
+      D(8,"standard","hearth","Tag 8 · Literatur-Quiz","Klarer Kopf, ruhiger Geist","Mens sana in corpore sano.","Ein gesunder Geist in einem gesunden Körper. (Juvenal 10,356)","Auch am 8. Dezember rauchfrei! Beim Lernen und Übersetzen zahlt sich die bessere Sauerstoffversorgung richtig aus.",q("Von welchem römischen Dichter stammt ‚Carpe diem‘ (Oden 1,11)?",["Ovid","Quintus Horatius Flaccus (Horaz)","Catull"],1,"Genau! Horaz, Carmina 1,11,8: ‚Carpe diem, quam minimum credula postero‘!")),
+      D(9,"standard","snowfall","Tag 9 · Selbstbeherrschung","Die größte Herrschaft","Sibi imperare maximum imperium est.","Sich selbst zu beherrschen ist die größte Herrschaft. (Seneca, Ep. 113,31)","Tag 9 im Dezember ohne Zigarette! Seneca hätte deine eiserne Selbstbeherrschung gefeiert.",fc("🌿 Antiker Fun Fact","Die Römer waren übrigens Nichtraucher!","Weder Caesar noch Augustus noch Cicero haben jemals geraucht – Tabak kam erst nach 1492 aus Amerika nach Europa!")),
+      D(10,"laurel","laurel","Tag 10 · Römische Dekade & Quiz","Zweistellig! Decem dies victoriae!","Decem dies victoriae!","Zehn Dezember-Tage des Sieges!","10 Türchen offen! Eine echte römische Dekade ohne Rauch mit Bravour geschafft.",q("Wie hieß in der römischen Legion die kleinste Zeltgemeinschaft aus meist 8 Soldaten?",["Contubernium","Kohorte","Phalanx"],0,"Stark! Im ‚contubernium‘ teilten sich 8 Legionäre ein Zelt und ihre Rationen.")),
+      D(11,"standard","snowfall","Tag 11 · Spiritus & Atempause","Spiritus purus – Reiner Atem","Spiritus purus, animus liber.","Reiner Atem, freier Geist.","Kein Frieren vor der Tür mehr, kein Kratzen im Hals – du genießt den Dezember einfach warm und frei!",br("🌬️ Stoische Atempause","‚Spiritus‘ heißt Atem UND Geist","Im Lateinischen bedeutet ‚spiritus‘ gleichzeitig Atem und Lebenskraft. Spür das direkt mit 3 klaren, tiefen Atemzügen:")),
+      D(12,"weekend","weekend","★ Adventswochenende · Tag 12 ★","Halbzeit des Adventskalenders!","Festina lente.","Eile mit Weile. (Lieblingsmotto des Augustus)","12. Dezember – Halbzeit des Kalenders! Und schon 2 volle Wochen ab 1. Advent rauchfrei!",q("Welcher römische Kaiser schrieb seine ‚Selbstbetrachtungen‘ im Feldlager auf Altgriechisch?",["Hadrian","Mark Aurel","Trajan"],1,"Richtig! Marcus Aurelius verfasste seine stoischen Notizen während der Markomannenkriege auf Koine-Griechisch.")),
+      D(13,"weekend","weekend","★ HIGHLIGHT · 3. Advent (Gaudete!) ★","Drei Kerzen für deine Stärke!","Gaudete! Lux in tenebris lucet.","Freut euch! Das Licht leuchtet in der Finsternis.","Drei Adventskerzen brennen – und du bleibst weiter standhaft! ‚Gaudete‘ heißt: Freu dich!",q("Heute sind die ‚Idus Decembres‘. Welcher berühmte Römer wurde an den Iden (des März) ermordet?",["Sulla","Gaius Iulius Caesar","Pompeius"],1,"Ganz klar: Die Iden des März 44 v. Chr. trafen Caesar – die Iden des Dezembers gehören allein dir!")),
+      D(14,"laurel","laurel","Tag 14 · Antikes Orakel","Zwei volle Dezember-Wochen!","Fortes fortuna adiuvat.","Den Mutigen hilft das Glück. (Terenz, Phormio 203)","14 Türchen komplett rauchfrei! Deine Ausdauer wächst jeden Tag mehr.",or("🏛️ Advent-Orakel","Ziehe deinen lateinischen Tages-Spruch","Klicke auf den Button, um dir einen klassischen Ermutigungsspruch vom Orakel zu holen!")),
+      D(15,"standard","hearth","Tag 15 · Republik-Quiz","Unaufhaltsam Richtung Weihnachten","Labor omnia vincit.","Beharrlichkeit besiegt alles. (nach Vergil, Georg. 1,145)","Tag 15 im Dezember rauchfrei! Was Willenskraft gekostet hat, wird immer mehr zur entspannten Gewohnheit.",q("Welcher Redner deckte 63 v. Chr. die Catilinarische Verschwörung auf und rief ‚O tempora, o mores!‘?",["Marcus Tullius Cicero","Cato der Jüngere","Seneca"],0,"Volltreffer! Cicero in der 1. Rede gegen Catilina. Heute gilt: ‚O tempora bona, o mores fortes!‘")),
+      D(16,"standard","snowfall","Tag 16 · Stoische Atempause","Weder hastig noch verzagt","Nec temere, nec timide.","Weder unbesonnen noch furchtsam.","Tag 16 im Dezember geschafft! Selbst im Unistress bleibst du souverän ohne Zigarette.",br("🌬️ Stoische Atempause","Constantia – Standhaftigkeit","Gönn dir kurz 3 tiefe, völlig rauchfreie Atemzüge wie ein echter Stoiker:")),
+      D(17,"saturnalia","saturnalia","★ Antiken-Special · Saturnalien ★","Io Saturnalia! Das antike Winterfest beginnt!","Io Saturnalia!","Catull nannte sie ‚optimus dierum‘, die besten der Tage! (Catull 14,15)","Heute vor zweitausend Jahren begannen in Rom die Saturnalien – und du feierst auch diesen Tag völlig rauchfrei!",q("Was schenkten sich die Römer ab 17. Dezember zu den Saturnalien besonders gern?",["Wachskerzen (cerei) & Tonfigürchen (sigillaria)","Gladiatorenhelme","Steuertafeln aus Bronze"],0,"Genau richtig! ‚Cerei‘ und ‚sigillaria‘ waren antike Vorläufer unserer Weihnachtsgeschenke.")),
+      D(18,"laurel","laurel","Tag 18 · Körper-Update & Atempause","Ein Denkmal, dauerhafter als Erz","Aere perennius.","Dauerhafter als Erz. (Horaz, Carm. 3,30,1)","18. Dezember rauchfrei! Die Flimmerhärchen der Atemwege erholen sich spürbar und die Nikotinabhängigkeit ist längst abgeklungen.",br("💚 Stoische Atempause","Spür deine regenerierte Lunge","Nach fast drei Wochen ohne Rauch arbeitet deine Lunge schon viel sauberer. Nimm dir 3 genussvolle, tiefe Atemzüge:")),
+      D(19,"weekend","weekend","★ Adventswochenende · Tag 19 ★","Das letzte Wochenende vor Heiligabend!","Pax et gaudium.","Friede und Freude.","Drei volle Wochen seit dem 1. Advent rauchfrei! Ein großartiges Polster für Weihnachten.",q("In welcher Säulenhalle in Athen lehrte Zenon, was dem ‚Stoizismus‘ seinen Namen gab?",["Stoa Poikile auf der Agora","Odeon des Herodes Atticus","Bibliothek von Pergamon"],0,"Optime! Die ‚Stoa Poikile‘ (Bunte Säulenhalle) gab den Stoikern ihren Namen.")),
+      D(20,"weekend","weekend","★ HIGHLIGHT · 4. Advent ★","Alle vier Kerzen leuchten für dich!","Quattuor candelae, una victoria.","Vier Kerzen, ein einziger großer Sieg.","4. Advent – alle vier Kerzen brennen und du bist weiter rauchfrei! Vier volle Adventswochenenden geschafft.",q("Aus welchem Jahrhundert stammt der älteste sichere Beleg für Weihnachten am 25. Dezember in Rom?",["4. Jahrhundert (Chronograph von 354 n. Chr.)","1. Jahrhundert v. Chr. (44 v. Chr.)","9. Jahrhundert (800 n. Chr.)"],0,"Volltreffer! Der Chronograph von 354 verzeichnet den 25. Dezember als Festtag in Rom.")),
+      D(21,"saturnalia","saturnalia","★ Wintersonnenwende (Bruma) ★","Das Licht kehrt zurück!","Post nubila Phoebus.","Nach den Wolken scheint wieder Phoebus Apollo (die Sonne).","Wintersonnenwende! Ab heute werden die Tage wieder heller – genau wie dein Lebensgefühl ohne Rauch.",or("☀️ Sonnenwende-Orakel","Bruma – Der kürzeste Tag des Jahres","Die Römer nannten die Sonnenwende ‚Bruma‘ (von brevissima dies). Hol dir ein Orakel-Wort für den Endspurt:")),
+      D(22,"standard","hearth","Tag 22 · Epen-Quiz","Im Gehen wächst deine Kraft","Vires acquirit eundo.","Im Voranschreiten gewinnt sie neue Kraft. (Vergil, Aen. 4,175)","22. Dezember rauchfrei! Nur noch zweimal schlafen bis zum großen Finale.",q("Wie lautet der berühmte erste Vers von Vergils ‚Aeneis‘?",["„Arma virumque cano…“","„Gallia est omnis divisa…“","„In nova fert animus…“"],0,"Genau! ‚Arma virumque cano…‘ – heute singen wir: ‚Sine fumo triumphum cano!‘")),
+      D(23,"laurel","laurel","Tag 23 · Vorabend des Finales","Fast am Gipfel angekommen!","Finis coronat opus.","Das Ende krönt das Werk.","23. Dezember rauchfrei! Morgen setzt du deinem Lorbeerkranz das 24. goldene Blatt auf und marschierst in Rom ein.",q("Welches römische Bauwerk hat bis heute die größte unverstärkte Betonkuppel der Welt?",["Das Pantheon in Rom","Der Circus Maximus","Die Caracalla-Thermen"],0,"Richtig! Das unter Hadrian vollendete Pantheon (ca. 125 n. Chr.) steht seit fast 1900 Jahren!")),
+      D(24,"finale","finale","★ GRAND FINALE · Heiligabend · 24.12. ★","Triumph, Marc! Frohe Weihnachten!","Veni, vidi, non fumavi – Palma victoriae tua est!","Ich kam, ich sah, ich rauchte nicht – die Siegespalme gehört dir!","DU HAST ES GESCHAFFT, MARC! Einzug in die Tore von Rom – komplett rauchfrei durch den ganzen Advent! Unten wartet deine Sieges-Urkunde!",q("Was verlieh man dem siegreichen Feldherrn in Rom als höchstes Siegeszeichen?",["Die Corona Triumphalis (Lorbeer-/Siegeskranz)","Eine Amphore mit Garum","Einen Wachsgriffel"],0,"IO TRIUMPHE! Unten über den Button kannst du dir jetzt deine Corona-Triumphalis-Urkunde drucken / als PDF speichern!"))
+    ];
+
+    const $ = id => document.getElementById(id);
+    let M = false, activeTargets = [];
+
+    function buildWinterScene() {
+      M = innerWidth < 720;
+      const X=(d,m)=>M?m:d, Y=(d,m)=>M?m:d;
+      const s4=(x,y,sc,c)=>`<use class="${c}" href="#star4" transform="translate(${x},${y}) scale(${sc})"/>`;
+      const sm=(id,x,y,sc,sf,hat,d,ex)=>`<g id="${id}" transform="translate(${x},${y}) scale(${sc})">${ex||""}<circle cx="24" cy="54" r="22" fill="#fff" stroke="#bdd3ea"/><circle cx="24" cy="27" r="15" fill="#fff" stroke="#bdd3ea"/><circle cx="24" cy="6" r="11" fill="#fff" stroke="#bdd3ea"/>${hat?`<rect x="13" y="-7" width="22" height="4" fill="#1b2230"/><rect x="16" y="-16" width="16" height="10" fill="#1b2230"/>`:""}<rect x="14" y="14" width="20" height="5" rx="2" fill="${sf}"/><polygon points="24,6 ${d>0?34:14},8 24,10" fill="#ff8c2b"/><circle cx="${d>0?20:21}" cy="4" r="1.5" fill="#1b2230"/><circle cx="${d>0?27:28}" cy="4" r="1.5" fill="#1b2230"/></g>`;
+      const ch=(id,x,y,w,h)=>`<g id="${id}"><rect class="chimney-cap" x="${x}" y="${y}" width="${w}" height="${h}" fill="#634235" stroke="#e6c27a" stroke-width=".6"/><g class="steam-normal"><circle class="sp1" cx="${x+w/2}" cy="${y-5}" r="4.5" fill="#eef6ff"/><circle class="sp2" cx="${x+w/2+3}" cy="${y-9}" r="5.5" fill="#eef6ff"/><circle class="sp3" cx="${x+w/2-2}" cy="${y-13}" r="6.5" fill="#eef6ff"/></g></g>`;
+      const deer=(id,x,y,sc)=>`<g id="${id}" transform="translate(${x},${y}) scale(${sc})" fill="#8c5f3b" stroke="#5e3d28"><rect x="0" y="10" width="24" height="12" rx="5"/><path d="M4,22 L2,36 M9,22 L10,36 M18,22 L17,36 M22,22 L24,36" stroke-width="2.2"/><circle cx="25" cy="7" r="5"/><path d="M25,2 L23,-6 M26,2 L30,-5" stroke-width="1.3"/><circle cx="26.5" cy="6" r="1.3" fill="#111" stroke="none"/><circle cx="29.5" cy="7.5" r="1" fill="#222" stroke="none"/></g>`;
+      const ig=(id,x,y,sc)=>`<g id="${id}" transform="translate(${x},${y}) scale(${sc})"><path d="M2,34 A24,22 0 0,1 50,34 Z" fill="#d9ecff" stroke="#8fb3d9" stroke-width="1.4"/><path d="M6,23 Q26,18 46,23 M12,15 Q26,11 40,15 M26,12 L26,23 M16,22 L15,34 M36,22 L37,34" stroke="#9ec0e0" stroke-width=".9" fill="none"/><path d="M18,34 L18,22 A7,7 0 0,1 32,22 L32,34 Z" fill="#20324a" stroke="#8fb3d9"/><rect class="chimney-cap" x="23" y="9" width="6" height="4" rx="1" fill="#b4d3f2" stroke="#8fb3d9" stroke-width=".7"/></g>`;
+      const brd=(id,x,y,sc)=>`<g id="${id}" transform="translate(${x},${y}) scale(${sc})"><ellipse cx="10" cy="8" rx="8" ry="4.5" fill="#eef4fc" stroke="#9ab5d4"/><path class="bird-flap" d="M3,6 Q9,-4 15,6" fill="#dce9f7" stroke="#8ea9c7"/><circle cx="17" cy="6.5" r="3.4" fill="#eef4fc" stroke="#9ab5d4"/><circle cx="18.2" cy="5.8" r="1" fill="#111"/><polygon points="20,6.5 24,7.5 20,8.5" fill="#ff922b"/></g>`;
+
+      const mx=X(1220,875), my=Y(130,125), sx=X(160,515);
+      const b1=[X(400,535),Y(170,175)], b2=[X(855,695),Y(190,155)], b3=[X(1105,835),Y(215,215)];
+      const pb=[X(132,515),455], sl=[X(362,605),438], st=[X(862,775),422], sk=[X(1075,860),418];
+      const igM=[X(595,695),Y(432,438)], igG=[X(812,700),756];
+      const c1=[X(175,515),530], c2=[X(425,650),Y(508,495)], chp=[X(985,825),Y(485,492)];
+      const owl=[X(520,630),510], r1=[X(1165,815),755], hr=[X(415,600),Y(792,825)], fx=[X(970,765),Y(782,808)], sq=[X(245,680),Y(738,822)];
+      const sa=[X(295,550),Y(662,655)], hk=[X(790,785),672], kd=[X(632,575),Y(764,780)], cr=[X(578,660),Y(582,588)], st2=[X(242,865),Y(606,610)];
+      const sm1=[X(46,505),Y(712,718)], sm4=[X(502,625),738], sm5=[X(888,865),728];
+
+      activeTargets=[
+        {kind:"cig",x:sm1[0]+28,y:sm1[1]+6,dir:1},{kind:"cig",x:sm4[0]+26,y:sm4[1]+6,dir:1},{kind:"cig",x:sm5[0]+18,y:sm5[1]+6,dir:-1},
+        {kind:"cig",x:pb[0]+32,y:pb[1]+11,dir:1},{kind:"cig",x:sl[0]+20,y:sl[1]+4,dir:1},{kind:"cig",x:st[0]+30,y:st[1]+8,dir:1},{kind:"cig",x:sk[0]+15,y:sk[1]+8,dir:1},
+        {kind:"cig",x:sa[0]+23,y:sa[1]+13,dir:1},{kind:"cig",x:hk[0]+22,y:hk[1]+14,dir:1},{kind:"cig",x:kd[0]+18,y:kd[1]+11,dir:1},
+        {kind:"cig",x:cr[0]+17,y:cr[1]+14,dir:1},{kind:"cig",x:st2[0]+18,y:st2[1]+15,dir:1},
+        {kind:"cig",x:owl[0]+10,y:owl[1]+9,dir:1},{kind:"cig",x:r1[0]+29,y:r1[1]+8,dir:1},{kind:"cig",x:hr[0]+20,y:hr[1]+10,dir:1},{kind:"cig",x:fx[0]+31,y:fx[1]+9,dir:1},{kind:"cig",x:sq[0]+19,y:sq[1]+9,dir:1},
+        {kind:"cig",x:b1[0]+22,y:b1[1]+8,dir:1},{kind:"cig",x:b2[0]+22,y:b2[1]+8,dir:1},{kind:"cig",x:b3[0]+22,y:b3[1]+8,dir:1},
+        ...(M?[]:[{kind:"cig",x:128,y:754,dir:1},{kind:"cig",x:1074,y:739,dir:1},{kind:"cig",x:1245,y:652,dir:1},{kind:"cig",x:1335,y:716,dir:-1}]),
+        {kind:"chimney",id:"chimney-1",x:c1[0]+61,y:c1[1]-2},{kind:"chimney",id:"chimney-2",x:c2[0]+52,y:c2[1]-2},{kind:"chimney",id:"chimney-4",x:chp[0]+47,y:chp[1]+22},
+        ...(M?[]:[{kind:"chimney",id:"chimney-3",x:702,y:490},{kind:"chimney",id:"chimney-5",x:1211,y:516}]),
+        {kind:"igloo",id:"igloo-mtn",x:igM[0]+22,y:igM[1]+8},{kind:"igloo",id:"igloo-ground",x:igG[0]+26,y:igG[1]+8},
+        {kind:"starSmoke",x:560,y:155},{kind:"starSmoke",x:790,y:145},{kind:"starSmoke",x:680,y:185},...(M?[{kind:"starSmoke",x:620,y:235}]:[{kind:"starSmoke",x:340,y:140},{kind:"starSmoke",x:990,y:165}]),
+        {kind:"cigTree",x:X(495,605),y:Y(525,535),sc:.7},{kind:"cigTree",x:X(845,755),y:532,sc:.72},{kind:"cigTree",x:740,y:636,sc:.74},
+        {kind:"factory",x:X(675,700),y:Y(415,400)},{kind:"factory",x:X(450,580),y:Y(440,418)},{kind:"factory",x:X(915,810),y:Y(410,395)}
+      ];
+
+      const stars=[[140,95,.9,"tw"],[340,140,.7,"tw2"],[560,155,.85,"tw"],[790,145,.75,"tw2"],[990,165,.9,"tw"],[1350,210,.8,"tw2"],[220,260,.65,"tw"],[1080,250,.7,"tw2"],[620,235,.65,"tw"],[680,185,.75,"tw2"]].map(a=>s4(...a)).join("");
+      const dots=[[85,190],[270,60],[520,235],[740,215],[890,70],[1120,180],[1370,80],[480,310]].map(([x,y],i)=>`<circle class="tw${i%2?"2":""}" cx="${x}" cy="${y}" r="2.2" fill="#fff8dc"/>`).join("");
+      const pines=[[22,515,1],[108,572,.82],[310,542,.75],[X(495,605),Y(525,535),.7],[505,555,.75],[X(845,755),532,.72],[1080,555,.78],[1325,512,1],[1232,612,.82],[165,622,.78],[740,636,.74],[565,640,.68],[875,540,.75]].map(([x,y,sc])=>`<use href="#pine" transform="translate(${x},${y}) scale(${sc})"/>`).join("");
+      const bulbs=[[540,576,"#ff5252"],[580,582,"#ffe3a3"],[620,574,"#63e6be"],[730,572,"#ffe3a3"],[780,576,"#ff5252"],[820,568,"#63e6be"]].map(([x,y,c],i)=>`<circle class="tw${i%2?"2":""}" cx="${x}" cy="${y}" r="3" fill="${c}"/>`).join("");
+      const gifts=[[568,724],[752,725],[855,708],[72,640],[1335,636]].map(([x,y])=>`<use href="#gift" x="${x}" y="${y}"/>`).join("");
+      const lanterns=[95,525,710,875,1355].map((x,i)=>`<use href="#lantern" x="${x}" y="${[695,705,715,705,690][i]}"/>`).join("");
+
+      $("winterScene").innerHTML=`
+        <defs>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10254a"/><stop offset="42%" stop-color="#1f4578"/><stop offset="80%" stop-color="#356696"/><stop offset="100%" stop-color="#5d89ad"/></linearGradient>
+          <linearGradient id="aur1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38d9a9" stop-opacity="0"/><stop offset="35%" stop-color="#69f0ca" stop-opacity=".3"/><stop offset="65%" stop-color="#ffe6a6" stop-opacity=".25"/><stop offset="100%" stop-color="#66d9e8" stop-opacity="0"/></linearGradient>
+          <radialGradient id="moonG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffbe6"/><stop offset="55%" stop-color="#ffe8a6" stop-opacity=".78"/><stop offset="100%" stop-color="#ffe8a6" stop-opacity="0"/></radialGradient>
+          <radialGradient id="warmGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd86b" stop-opacity=".7"/><stop offset="100%" stop-color="#ffd86b" stop-opacity="0"/></radialGradient>
+          <g id="pine"><polygon points="36,0 8,54 64,54" fill="#1b5942"/><polygon points="36,28 2,92 70,92" fill="#174c38"/><polygon points="36,60 -4,132 76,132" fill="#134130"/><path d="M36,0 L24,22 Q36,26 48,22 Z" fill="#eef6ff" opacity=".78"/><text x="36" y="6" text-anchor="middle" font-size="13" fill="#ffe3a3">★</text><circle class="tw" cx="25" cy="44" r="3.2" fill="#ff5252"/><circle class="tw2" cx="46" cy="72" r="3.2" fill="#ffe3a3"/><circle class="tw" cx="20" cy="108" r="3.2" fill="#63e6be"/><circle class="tw2" cx="52" cy="116" r="3.2" fill="#ff5252"/></g>
+          <g id="cottage"><circle cx="42" cy="44" r="58" fill="url(#warmGlow)"/><rect x="10" y="24" width="64" height="42" fill="#52352a" stroke="#e6c27a"/><polygon points="2,26 42,-4 82,26" fill="#f2f7ff" stroke="#bfd3ea" stroke-width="1.5"/><rect x="18" y="34" width="16" height="16" rx="2" fill="#ffd56b"/><rect x="46" y="34" width="16" height="16" rx="2" fill="#ffd56b"/></g>
+          <g id="lantern"><circle cx="0" cy="-26" r="36" fill="url(#warmGlow)"/><rect x="-2" y="-26" width="4" height="32" fill="#2c384a"/><rect x="-6" y="-38" width="12" height="14" rx="2" fill="#ffe082" stroke="#e6c27a"/></g>
+          <g id="gift"><rect width="16" height="13" rx="2" fill="#c93238" stroke="#ffe3a3"/><line x1="8" y1="0" x2="8" y2="13" stroke="#ffe3a3" stroke-width="2"/><line x1="0" y1="6.5" x2="16" y2="6.5" stroke="#ffe3a3" stroke-width="2"/></g>
+          <path id="star4" d="M0,-8 L2,-2 L8,0 L2,2 L0,8 L-2,2 L-8,0 L-2,-2 Z" fill="#fff6cf"/>
+        </defs>
+        <rect width="1440" height="900" fill="url(#skyG)"/>
+        <path d="M-60,175 Q320,80 720,170 T1500,115 L1500,260 Q1080,295 720,240 T-60,270 Z" fill="url(#aur1)"/>
+        <path d="M-60,285 Q420,205 820,275 T1500,225 L1500,340 Q1040,360 720,330 T-60,360 Z" fill="url(#aur1)" opacity=".8"/>
+        <circle cx="${mx}" cy="${my}" r="115" fill="url(#moonG)"/><circle cx="${mx}" cy="${my}" r="40" fill="#fff9df"/>
+        <g class="shoot"><line x1="${sx}" y1="60" x2="${sx+55}" y2="85" stroke="#fff6cf" stroke-width="2.2" stroke-linecap="round"/><circle cx="${sx+55}" cy="85" r="3" fill="#fff"/></g>
+        ${stars}${dots}${brd("npc-bird1",b1[0],b1[1],1.1)}${brd("npc-bird2",b2[0],b2[1],1)}${brd("npc-bird3",b3[0],b3[1],1.05)}
+        <g class="${M?"santa-fly-m":"santa-fly"}" transform="translate(0,82)">
+          <path d="M-40,42 Q-10,36 18,46" stroke="rgba(255,227,163,.6)" stroke-width="2" stroke-dasharray="4 6" fill="none"/>
+          <path d="M18,52 Q45,58 78,52 L84,46 M26,52 L24,38 L52,38 L66,28 L72,44" fill="none" stroke="#e6c27a" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M24,38 L68,38 L62,50 L26,50 Z" fill="#b3242b" stroke="#ffe3a3"/><circle cx="34" cy="30" r="6.5" fill="#8b5a2b"/>
+          <rect x="42" y="22" width="12" height="16" rx="4" fill="#c92a2a"/><rect x="42" y="30" width="12" height="2.5" fill="#1b2230"/><rect x="47" y="29.5" width="3" height="3.5" fill="#ffe3a3"/>
+          <circle cx="48" cy="17" r="5.5" fill="#f5c9a6"/><path d="M43,18 Q48,27 54,18" fill="#fff"/><circle cx="49.5" cy="15.8" r="1" fill="#1b2230"/><circle cx="52.5" cy="16.2" r="1.2" fill="#e86b6b"/>
+          <path d="M42,13 Q47,4 55,13 Z" fill="#c92a2a"/><rect x="42" y="12" width="12" height="2.5" rx="1" fill="#fff"/><circle cx="55" cy="13" r="2.2" fill="#fff"/>
+          <line x1="68" y1="36" x2="188" y2="32" stroke="rgba(255,227,163,.72)" stroke-width="1.2"/>
+          <g fill="#8c5f3b" stroke="#ffe3a3" stroke-width=".7"><rect x="96" y="29" width="18" height="10" rx="4"/><circle cx="116" cy="25" r="4"/><circle cx="117.5" cy="24" r=".9" fill="#111" stroke="none"/><rect x="134" y="27" width="18" height="10" rx="4"/><circle cx="154" cy="23" r="4"/><circle cx="155.5" cy="22" r=".9" fill="#111" stroke="none"/><rect x="172" y="25" width="18" height="10" rx="4"/><circle cx="192" cy="21" r="4"/><circle cx="193.5" cy="20" r=".9" fill="#111" stroke="none"/><circle cx="197" cy="22" r="2.5" fill="#ff3b3b" stroke="none"/></g>
+        </g>
+        <polygon points="-40,560 190,340 430,560" fill="#325780"/><polygon points="190,340 126,415 195,400 254,418" fill="#e1effc" opacity=".88"/>
+        <polygon points="280,570 ${X(530,585)},355 790,570" fill="#2d5078"/><polygon points="${X(530,585)},355 ${X(468,523)},425 ${X(536,591)},410 ${X(592,647)},428" fill="#d8e8f7" opacity=".85"/>
+        <polygon points="640,565 ${X(960,845)},335 1230,565" fill="#325780"/><polygon points="${X(960,845)},335 ${X(894,779)},412 ${X(965,850)},396 ${X(1026,911)},415" fill="#e6f1fc" opacity=".88"/>
+        <polygon points="1060,570 1290,360 1500,570" fill="#2c4d73"/><polygon points="1290,360 1228,430 1295,416 1354,432" fill="#dcebf8" opacity=".85"/>
+        <g class="${M?"mtn-sled-m":"mtn-sled-fly"}"><path d="M0,18 L34,18 Q40,18 39,12" fill="none" stroke="#c92a2a" stroke-width="2.4"/><rect x="8" y="6" width="14" height="10" rx="3" fill="#20c997"/><circle cx="17" cy="1" r="5" fill="#f5c9a6"/><path d="M12,-1 Q17,-7 22,-1 Z" fill="#c92a2a"/><circle cx="19.5" cy=".5" r="1" fill="#1b2230"/></g>
+        ${ig("igloo-mtn",igM[0],igM[1],.85)}
+        <g id="npc-bear" transform="translate(${pb[0]},${pb[1]})"><ellipse cx="16" cy="14" rx="13" ry="8" fill="#eef4fc" stroke="#a6bdd4"/><circle cx="28" cy="10" r="6" fill="#eef4fc" stroke="#a6bdd4"/><circle cx="25" cy="5" r="2" fill="#eef4fc"/><circle cx="30" cy="8.5" r="1.2" fill="#1b2230"/><circle cx="33.5" cy="10.5" r="1.3" fill="#1b2230"/><path d="M7,20 L7,27 M13,20 L13,27 M20,20 L20,27 M25,20 L25,27" stroke="#c5d6e8" stroke-width="3"/></g>
+        <g id="npc-sledder" transform="translate(${sl[0]},${sl[1]}) rotate(14)"><path d="M0,18 L34,18 Q40,18 39,12" fill="none" stroke="#8e282e" stroke-width="2.2"/><rect x="8" y="6" width="14" height="10" rx="3" fill="#c92a2a"/><circle cx="17" cy="1" r="5" fill="#f5c9a6"/><path d="M12,-1 Q17,-7 22,-1 Z" fill="#20c997"/><circle cx="19.5" cy=".5" r="1" fill="#1b2230"/><line x1="12" y1="8" x2="2" y2="11" stroke="#ffe3a3" stroke-width="2.5"/></g>
+        <g id="npc-stag" transform="translate(${st[0]},${st[1]})"><rect x="0" y="12" width="26" height="12" rx="5" fill="#7c4f2b"/><path d="M4,24 L3,37 M9,24 L10,37 M19,24 L18,37 M23,24 L25,37" stroke="#5e3d28" stroke-width="2.2"/><circle cx="26" cy="7" r="5.5" fill="#7c4f2b"/><path d="M25,2 L21,-8 M23,-3 L18,-5 M27,2 L32,-8 M29,-3 L34,-5" stroke="#d9b477" stroke-width="1.4"/><circle cx="28" cy="6" r="1.2" fill="#111"/><circle cx="31" cy="7.5" r="1" fill="#111"/></g>
+        <g id="npc-skier" transform="translate(${sk[0]},${sk[1]}) rotate(-10)"><line x1="-2" y1="32" x2="30" y2="32" stroke="#c92a2a" stroke-width="2.2"/><rect x="8" y="12" width="11" height="16" rx="3" fill="#3a86ff"/><circle cx="13" cy="6" r="5" fill="#f5c9a6"/><path d="M8,4 Q13,-2 19,4 Z" fill="#ffbe3b"/><circle cx="15.5" cy="5.5" r="1" fill="#1b2230"/><line x1="16" y1="16" x2="25" y2="30" stroke="#dfe6f0" stroke-width="1.3"/></g>
+        <path d="M0,535 Q360,465 720,525 T1440,505 L1440,900 L0,900 Z" fill="#5b84ab"/><path d="M0,610 Q380,545 760,600 T1440,580 L1440,900 L0,900 Z" fill="#a8c8e6"/><path d="M0,690 Q420,625 860,685 T1440,665 L1440,900 L0,900 Z" fill="#dfecfa"/><path d="M0,785 Q380,735 780,790 T1440,765 L1440,900 L0,900 Z" fill="#f4f9ff"/>
+        <use href="#cottage" transform="translate(${c1[0]},${c1[1]})"/>${ch("chimney-1",c1[0]+56,c1[1]-2,9,15)}
+        <use href="#cottage" transform="translate(${c2[0]},${c2[1]}) scale(.85)"/>${ch("chimney-2",c2[0]+48,c2[1]-2,8,13)}
+        <use href="#cottage" transform="translate(650,492) scale(.86)"/>${ch("chimney-3",698,490,8,13)}
+        <g transform="translate(${chp[0]},${chp[1]})"><circle cx="33" cy="52" r="46" fill="url(#warmGlow)"/><rect x="14" y="34" width="38" height="48" fill="#eef4fb" stroke="#9ab5d4"/><polygon points="14,34 33,0 52,34" fill="#9c2c34" stroke="#e6c27a"/><rect x="27" y="48" width="12" height="18" rx="6" fill="#ffd56b"/></g>${ch("chimney-4",chp[0]+43,chp[1]+22,8,14)}
+        <use href="#cottage" transform="translate(1150,518)"/>${ch("chimney-5",1206,516,9,15)}
+        <path d="M510,565 Q610,595 690,555 M725,555 Q790,590 855,550" fill="none" stroke="rgba(255,227,163,.65)" stroke-width="1.5"/>
+        ${bulbs}${pines}${gifts}${lanterns}${ig("igloo-ground",igG[0],igG[1],1)}
+        <g id="npc-owl" transform="translate(${owl[0]},${owl[1]})"><ellipse cx="10" cy="14" rx="8" ry="10" fill="#eef4fc" stroke="#9db5ce"/><circle cx="10" cy="6" r="6" fill="#fff" stroke="#9db5ce"/><circle cx="7.8" cy="5.5" r="1.5" fill="#ffd43b"/><circle cx="12.2" cy="5.5" r="1.5" fill="#ffd43b"/><circle cx="7.8" cy="5.5" r=".7" fill="#111"/><circle cx="12.2" cy="5.5" r=".7" fill="#111"/><polygon points="9,7 11,7 10,10" fill="#ff922b"/></g>
+        ${deer("npc-reindeer2",1048,730,.9)}${deer("npc-reindeer1",r1[0],r1[1],1)}
+        <g id="npc-hare" transform="translate(${hr[0]},${hr[1]})" fill="#fff" stroke="#a6bdd4"><ellipse cx="10" cy="14" rx="9" ry="6"/><circle cx="17" cy="9" r="4.5"/><ellipse cx="15" cy="2" rx="1.8" ry="5"/><ellipse cx="19" cy="2" rx="1.8" ry="5"/><circle cx="1" cy="14" r="2.2"/><circle cx="18.5" cy="8.2" r="1.1" fill="#1b2230" stroke="none"/><circle cx="21.2" cy="9.5" r=".9" fill="#ff8fa3" stroke="none"/></g>
+        <g id="npc-fox" transform="translate(${fx[0]},${fx[1]})"><ellipse cx="16" cy="13" rx="11" ry="6" fill="#d96b27"/><path d="M5,14 Q-6,10 -4,18 Q2,20 8,16 Z" fill="#d96b27"/><circle cx="-3" cy="15" r="3" fill="#fff"/><circle cx="26" cy="8" r="5" fill="#d96b27"/><polygon points="24,4 25,-1 28,4" fill="#d96b27"/><circle cx="27.8" cy="7.2" r="1.1" fill="#1b2230"/><circle cx="30.8" cy="9" r="1.1" fill="#1b2230"/><line x1="10" y1="18" x2="9" y2="25" stroke="#5e3d28" stroke-width="2"/><line x1="22" y1="18" x2="23" y2="25" stroke="#5e3d28" stroke-width="2"/></g>
+        <g id="npc-squirrel" transform="translate(${sq[0]},${sq[1]})"><path d="M4,15 Q-4,4 4,0 Q10,4 8,14 Z" fill="#b85d28"/><ellipse cx="11" cy="14" rx="6" ry="5" fill="#c96b32"/><circle cx="15" cy="8" r="4" fill="#c96b32"/><circle cx="16.5" cy="7.2" r="1" fill="#111"/><circle cx="18.8" cy="8.4" r=".9" fill="#111"/></g>
+        <g transform="translate(185,785)" fill="none" stroke="#8e282e" stroke-width="2.2"><path d="M0,14 L38,14 Q45,14 44,7"/><path d="M6,14 L6,6 M30,14 L30,6"/><line x1="2" y1="6" x2="36" y2="6" stroke="#e6c27a" stroke-width="3"/></g>
+        <g id="npc-santa-stand" transform="translate(${sa[0]},${sa[1]})"><ellipse cx="34" cy="34" rx="11" ry="13" fill="#7a4e2d" stroke="#e6c27a"/><path d="M11,18 L29,18 L32,46 L8,46 Z" fill="#c92a2a"/><rect x="9.5" y="31" width="21" height="3.5" fill="#1b2230"/><rect x="18" y="30" width="4.5" height="5" fill="#ffe3a3"/><rect x="8.5" y="43" width="23" height="4" rx="1.5" fill="#fff"/><circle cx="20" cy="11" r="7" fill="#f5c9a6"/><path d="M13,12 Q20,25 27,12" fill="#fff"/><circle cx="17.8" cy="9.5" r="1.1" fill="#1b2230"/><circle cx="22.2" cy="9.5" r="1.1" fill="#1b2230"/><circle cx="20" cy="11.5" r="1.3" fill="#e86b6b"/><path d="M12,8 Q20,-5 29,8 Z" fill="#c92a2a"/><rect x="12.5" y="6.5" width="15" height="3" rx="1.5" fill="#fff"/><circle cx="29" cy="8" r="2.4" fill="#fff"/></g>
+        <g id="npc-hiker" transform="translate(${hk[0]},${hk[1]})"><rect x="13" y="20" width="14" height="22" rx="4" fill="#2c5985"/><line x1="16" y1="42" x2="15" y2="52" stroke="#1b2230" stroke-width="3"/><line x1="24" y1="42" x2="25" y2="52" stroke="#1b2230" stroke-width="3"/><circle cx="20" cy="13" r="6" fill="#f0c39c"/><circle cx="18" cy="12" r="1" fill="#1b2230"/><circle cx="22" cy="12" r="1" fill="#1b2230"/><path d="M14,10 Q20,3 26,10 Z" fill="#c93838"/><line x1="27" y1="28" x2="34" y2="33" stroke="#2c5985" stroke-width="2.5"/><rect x="31" y="33" width="6" height="8" rx="1.5" fill="#ffe082" stroke="#e6c27a"/></g>
+        <g id="npc-kid" transform="translate(${kd[0]},${kd[1]})"><circle cx="33" cy="28" r="10" fill="#fff" stroke="#bdd3ea"/><rect x="10" y="16" width="12" height="16" rx="4" fill="#3a86ff"/><circle cx="16" cy="10" r="5.5" fill="#f5c9a6"/><circle cx="14.5" cy="9.5" r="1" fill="#1b2230"/><circle cx="18" cy="9.5" r="1" fill="#1b2230"/><path d="M10,8 Q16,1 22,8 Z" fill="#ffbe3b"/><line x1="21" y1="21" x2="27" y2="25" stroke="#3a86ff" stroke-width="2.5"/></g>
+        <g id="npc-caroler" transform="translate(${cr[0]},${cr[1]})"><path d="M10,20 L24,20 L27,42 L7,42 Z" fill="#9c2c34"/><circle cx="17" cy="13" r="6" fill="#f5c9a6"/><circle cx="15" cy="12" r="1" fill="#1b2230"/><circle cx="19" cy="12" r="1" fill="#1b2230"/><path d="M11,10 Q17,2 23,10 Z" fill="#20c997"/><rect x="24" y="25" width="7" height="9" fill="#ffe3a3" stroke="#c99c4b"/></g>
+        <g id="npc-stroller2" transform="translate(${st2[0]},${st2[1]})"><rect x="10" y="18" width="13" height="20" rx="4" fill="#b85d28"/><circle cx="16.5" cy="11" r="5.5" fill="#f0c39c"/><circle cx="15" cy="10.5" r="1" fill="#1b2230"/><circle cx="18.5" cy="10.5" r="1" fill="#1b2230"/><path d="M11,8 Q16.5,1 22,8 Z" fill="#3a86ff"/><line x1="13" y1="38" x2="12" y2="48" stroke="#1b2230" stroke-width="2.8"/><line x1="20" y1="38" x2="21" y2="48" stroke="#1b2230" stroke-width="2.8"/></g>
+        <g id="npc-walker" transform="translate(1228,638)"><rect x="10" y="19" width="14" height="22" rx="4" fill="#2c7a58"/><line x1="13" y1="41" x2="12" y2="51" stroke="#1b2230" stroke-width="3"/><line x1="21" y1="41" x2="22" y2="51" stroke="#1b2230" stroke-width="3"/><circle cx="17" cy="12" r="6" fill="#f0c39c"/><circle cx="15" cy="11" r="1" fill="#1b2230"/><circle cx="19" cy="11" r="1" fill="#1b2230"/><path d="M11,9 Q17,2 23,9 Z" fill="#e64980"/></g>
+        ${sm("npc-snowman1",sm1[0],sm1[1],M?.92:1,"#c93838",1,1,"")}${sm("npc-snowman2",110,750,.65,"#3a86ff",0,1,"")}
+        ${sm("npc-snowman4",sm4[0],sm4[1],.85,"#20c997",0,1,`<line x1="42" y1="-2" x2="48" y2="62" stroke="#6e472b" stroke-width="3"/><polygon points="44,58 55,58 59,72 41,72" fill="#c99c4b"/><line x1="36" y1="26" x2="44" y2="20" stroke="#6e472b" stroke-width="2.5"/>`)}
+        ${sm("npc-snowman5",sm5[0],sm5[1],.88,"#e64980",0,-1,`<line x1="10" y1="26" x2="1" y2="14" stroke="#6e472b" stroke-width="2.5"/><line x1="38" y1="26" x2="46" y2="16" stroke="#6e472b" stroke-width="2.5"/>`)}
+        ${sm("npc-snowman3",1315,710,1,"#2c7a58",1,-1,"")}`;
+    }
+
+    function startCalendar() {
+      buildWinterScene();
+      const cfg=CALENDAR_CONFIG,savCfg=cfg.savings,doors=ADVENT_DOORS;
+      const DOOR_ORDER=[14,3,21,6,11,1,18,8,24,5,16,10,2,19,13,7,22,4,15,20,9,17,12,23],STORAGE_KEY="advent_sine_fumo_marc_2026_opened",QUIZ_KEY="advent_sine_fumo_marc_2026_quizzes";
+      let openedDays=loadJson(STORAGE_KEY),solvedQuizzes=loadJson(QUIZ_KEY),activeDoor=null,fxFrame=null,breatheTimer=null,prevCount=openedDays.length,walkTimer=null,lastDateKey="";
+
+      const bgSong=$("bgSong"),musicBtn=$("musicBtn"),muteBtn=$("muteBtn");
+      let musicStarted=false,musicPausedByUser=false;
+      bgSong.src=BG_MP3_URL;bgSong.volume=.28;bgSong.loop=true;
+      const updMus=()=>{musicBtn.textContent=!musicStarted?"🎵 Musik starten":(bgSong.paused?"▶️ Musik weiter":"⏸️ Musik läuft");muteBtn.textContent=bgSong.muted?"🔇 Stumm":"🔊 Ton";};
+      const tryMus=()=>{if(musicPausedByUser)return;bgSong.volume=.28;bgSong.play().then(()=>{musicStarted=true;updMus();}).catch(()=>{});};
+      document.addEventListener("pointerdown",e=>{if(!e.target.closest("#musicBtn,#muteBtn")&&!musicStarted&&!musicPausedByUser)tryMus();});
+      musicBtn.addEventListener("click",()=>{if(!musicStarted||bgSong.paused){musicPausedByUser=false;tryMus();}else{musicPausedByUser=true;bgSong.pause();updMus();}});
+      muteBtn.addEventListener("click",()=>{bgSong.muted=!bgSong.muted;if(!musicStarted&&!bgSong.muted){musicPausedByUser=false;tryMus();}updMus();});
+      updMus();
+
+      let sfxCtx=null,noiseBuf=null;
+      function getCtx(){if(bgSong.muted)return null;const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;if(!sfxCtx)sfxCtx=new Ctx();if(sfxCtx.state==="suspended")sfxCtx.resume().catch(()=>{});if(!noiseBuf){noiseBuf=sfxCtx.createBuffer(1,sfxCtx.sampleRate*.4,sfxCtx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}return sfxCtx;}
+      function tone(f,o,d,ty,v,lp,sl){const ctx=getCtx();if(!ctx)return;const s=ctx.currentTime+o,os=ctx.createOscillator(),g=ctx.createGain();os.type=ty||"sine";os.frequency.setValueAtTime(f,s);if(sl)os.frequency.exponentialRampToValueAtTime(sl,s+d);g.gain.setValueAtTime(.001,s);g.gain.linearRampToValueAtTime(v,s+.015);g.gain.exponentialRampToValueAtTime(.0005,s+d);if(lp){const fl=ctx.createBiquadFilter();fl.type="lowpass";fl.frequency.value=lp;os.connect(fl);fl.connect(g);}else os.connect(g);g.connect(ctx.destination);os.start(s);os.stop(s+d+.04);}
+      function nHit(f1,f2,d,v){const ctx=getCtx();if(!ctx||!noiseBuf)return;const n=ctx.currentTime,sr=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();sr.buffer=noiseBuf;fl.type="bandpass";fl.frequency.setValueAtTime(f1,n);fl.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);sr.connect(fl);fl.connect(g);g.connect(ctx.destination);sr.start(n);sr.stop(n+d+.02);}
+      function playSfx(type,arg){
+        try{
+          if(type==="catoAlarm"){tone(146.83,0,.22,"sawtooth",.46,900);tone(196,.24,.34,"sawtooth",.46,900);}
+          else if(type==="smokePop"){const v=(arg||0)%3,f=[587.33,659.25,783.99,880,1046.5,1174.66,1318.5][Math.min(6,arg||0)];if(v===0)nHit(4800,850,.24,.5);else if(v===1){tone(310,0,.07,"triangle",.52,900,120);tone(270,.085,.08,"triangle",.48,900,105);}else nHit(1100,260,.2,.46);tone(f,.06,.34,"sine",.42);}
+          else if(type==="doorOpen")[523.25,659.25,783.99,987.77,1046.5].forEach((f,i)=>tone(f,i*.075,.72,"triangle",.44));
+          else if(type==="rankUp")[[261.63,0,.14],[329.63,.14,.14],[392,.28,.16],[523.25,.44,.48]].forEach(([f,o,d])=>tone(f,o,d,"sawtooth",.48,1400));
+          else if(type==="quizRight")[[659.25,0],[783.99,.08],[1046.5,.16]].forEach(([f,o])=>tone(f,o,.55,"sine",.48));
+          else if(type==="quizWrong")tone(220,0,.38,"sawtooth",.45,650,140);
+          else if(type==="breatheCue"){const f=arg==="in"?432:(arg==="hold"?528:396);tone(f,0,1.8,"sine",.45);tone(f*1.5,0,1.8,"sine",.15);}
+        }catch{}
+      }
+
+      const catoLayer=$("catoLayer");let catoState=null,catoCountdownId=null,catoFinishTimer=null;
+      function getVisibleBounds(){const vw=innerWidth,vh=innerHeight,sc=Math.max(vw/1440,vh/900),ox=(1440*sc-vw)/2,oy=(900*sc-vh)/2;return{minX:(ox+30)/sc,maxX:(ox+vw-30)/sc,minY:(oy+95)/sc,maxY:(oy+vh-32)/sc};}
+      function clearSoot(){document.querySelectorAll(".chimney-cap.sooty").forEach(e=>e.classList.remove("sooty"));document.querySelectorAll(".steam-normal").forEach(e=>e.style.display="");}
+      function stopCatoRaid(){clearInterval(catoCountdownId);clearTimeout(catoFinishTimer);document.body.classList.remove("cato-active");catoLayer.innerHTML="";clearSoot();catoState=null;}
+      function darkPlume(x,y){return `<g class="dk1"><circle cx="${x}" cy="${y-6}" r="7" fill="#1e222a"/><circle cx="${x+4}" cy="${y-14}" r="9" fill="#2c313c"/></g><g class="dk2"><circle cx="${x-3}" cy="${y-8}" r="8" fill="#252a33"/><circle cx="${x+3}" cy="${y-18}" r="10" fill="#363d4a"/></g><g class="dk3"><circle cx="${x+2}" cy="${y-10}" r="6.5" fill="#181b21"/><circle cx="${x-4}" cy="${y-20}" r="8.5" fill="#2e3440"/></g>`;}
+
+      function spawnCatoWave(count){
+        catoLayer.innerHTML="";clearSoot();
+        const b=getVisibleBounds(),vis=activeTargets.filter(t=>t.x>=b.minX&&t.x<=b.maxX&&t.y>=b.minY&&t.y<=b.maxY);
+        const cigs=vis.filter(t=>t.kind==="cig").sort(()=>Math.random()-.5),specs=vis.filter(t=>t.kind!=="cig").sort(()=>Math.random()-.5);
+        const sMin=Math.max(b.minY+120,660),sMax=Math.max(sMin+20,b.maxY-28),chosen=[];
+        for(const c of cigs)if(chosen.length<4)chosen.push(c);
+        if(specs[0])chosen.push(specs[0]);if(specs[1]&&chosen.length<count-1)chosen.push(specs[1]);
+        if(chosen.length<count&&sMax>sMin)chosen.push({kind:"ashtray",x:b.minX+36+Math.random()*Math.max(40,b.maxX-b.minX-72),y:sMin+Math.random()*(sMax-sMin)});
+        for(const r of[...cigs.slice(4),...specs.slice(2)])if(chosen.length<count)chosen.push(r);
+        while(chosen.length<count)chosen.push({kind:"ashtray",x:b.minX+36+Math.random()*Math.max(40,b.maxX-b.minX-72),y:sMin+Math.random()*(sMax-sMin)});
+        catoState.remaining=chosen.length;catoState.hits=0;$("catoCount").textContent=`Rauch-Quellen übrig: ${catoState.remaining}`;
+
+        chosen.forEach(t=>{
+          const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.setAttribute("class","smoke-target");
+          if(t.kind==="chimney"||t.kind==="igloo"){
+            const ch=$(t.id);if(ch){ch.querySelector(".chimney-cap").classList.add("sooty");const st=ch.querySelector(".steam-normal");if(st)st.style.display="none";}
+            g.innerHTML=`<circle cx="${t.x}" cy="${t.y-18}" r="36" fill="transparent"/>${darkPlume(t.x,t.y)}`;
+          }else if(t.kind==="cig"){
+            const dx=t.dir||1;g.innerHTML=`<circle cx="${t.x+dx*10}" cy="${t.y}" r="34" fill="transparent"/><g transform="translate(${t.x},${t.y}) scale(${dx},1)"><rect x="0" y="-2.2" width="16" height="4.4" rx="1" fill="#f8f2e4" stroke="#555" stroke-width=".6"/><rect x="0" y="-2.2" width="4.5" height="4.4" fill="#d98a3c"/><circle cx="16.5" cy="0" r="2.6" fill="#ff4d2e"/>${darkPlume(17,-4)}</g>`;
+          }else if(t.kind==="starSmoke"){
+            g.innerHTML=`<circle cx="${t.x}" cy="${t.y}" r="34" fill="transparent"/>${darkPlume(t.x,t.y-4)}<path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" transform="translate(${t.x},${t.y})" fill="#7d8491" stroke="#454a54" stroke-width="1.3"/><rect x="${t.x+3}" y="${t.y+1}" width="11" height="3.2" fill="#f8f2e4" stroke="#444" stroke-width=".5"/><circle cx="${t.x+14}" cy="${t.y+2.6}" r="2" fill="#ff4d2e"/>`;
+          }else if(t.kind==="cigTree"){
+            const pk=(px,py)=>`<g transform="translate(${px},${py})"><rect width="10" height="13" rx="1.5" fill="#d92b2b" stroke="#fff"/><rect y="4.5" width="10" height="4" fill="#fff"/></g>`;
+            g.innerHTML=`<g transform="translate(${t.x},${t.y}) scale(${t.sc})"><circle cx="36" cy="66" r="56" fill="transparent"/><polygon points="36,0 8,54 64,54" fill="#23272e" stroke="#4a505c"/><polygon points="36,28 2,92 70,92" fill="#1e2229" stroke="#4a505c"/><polygon points="36,60 -4,132 76,132" fill="#181b21" stroke="#4a505c"/><path d="M36,0 L24,22 Q36,26 48,22 Z" fill="#5b6270"/><text x="36" y="7" text-anchor="middle" font-size="13" fill="#6f7785">★</text>${pk(22,30)}${pk(41,62)}${pk(14,88)}${pk(46,102)}</g>`;
+          }else if(t.kind==="factory"){
+            g.innerHTML=`<circle cx="${t.x+32}" cy="${t.y+22}" r="46" fill="transparent"/>${darkPlume(t.x+14,t.y-12)}${darkPlume(t.x+46,t.y-16)}<rect x="${t.x+10}" y="${t.y-10}" width="8" height="24" fill="#3a3f4b" stroke="#222"/><rect x="${t.x+42}" y="${t.y-14}" width="8" height="28" fill="#3a3f4b" stroke="#222"/><rect x="${t.x}" y="${t.y+12}" width="64" height="32" rx="2" fill="#4b5260" stroke="#e6c27a" stroke-width="1.3"/><rect x="${t.x+8}" y="${t.y+18}" width="48" height="12" rx="2" fill="#9c2c34"/><text x="${t.x+32}" y="${t.y+27}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffe3a3">TABAK</text>`;
+          }else{
+            g.innerHTML=`<circle cx="${t.x}" cy="${t.y}" r="34" fill="transparent"/><g transform="translate(${t.x},${t.y})"><ellipse cx="0" cy="4" rx="18" ry="8" fill="#545b69" stroke="#e6c27a" stroke-width="1.3"/><ellipse cx="0" cy="2" rx="13" ry="5" fill="#2b303a"/><line x1="-8" y1="2" x2="10" y2="-6" stroke="#f5f0e6" stroke-width="3.5" stroke-linecap="round"/><circle cx="11" cy="-6.5" r="2.2" fill="#ff4d2e"/>${darkPlume(11,-8)}</g>`;
+          }
+          g.addEventListener("click",ev=>{
+            ev.stopPropagation();if(!catoState||g.dataset.done)return;g.dataset.done="1";
+            playSfx("smokePop",catoState.hits);catoState.hits++;catoState.remaining--;
+            if(t.kind==="chimney"||t.kind==="igloo"){const ch=$(t.id);if(ch){ch.querySelector(".chimney-cap").classList.remove("sooty");const st=ch.querySelector(".steam-normal");if(st)st.style.display="";}}
+            const sp=document.createElementNS("http://www.w3.org/2000/svg","g"),sx=t.kind==="factory"?t.x+32:(t.kind==="cigTree"?t.x+24:t.x),sy=t.kind==="factory"?t.y+20:(t.kind==="cigTree"?t.y+45:t.y);
+            sp.setAttribute("transform",`translate(${sx},${sy})`);sp.innerHTML=`<circle class="cato-spark" r="18" fill="none" stroke="#ffe3a3" stroke-width="3"/><text class="cato-spark" x="0" y="5" text-anchor="middle" font-size="20" fill="#ffe3a3">✨</text>`;
+            g.replaceWith(sp);setTimeout(()=>sp.remove(),460);$("catoCount").textContent=`Rauch-Quellen übrig: ${catoState.remaining}`;
+            if(catoState.remaining<=0)finishCatoWave();
+          });
+          catoLayer.appendChild(g);
+        });
+      }
+      function finishCatoWave(){
+        $("catoMouth").setAttribute("d","M19,19.5 Q23,23.5 27,19.5");
+        if(catoState.mode==="door"){const td=catoState.door;$("catoMsg").innerHTML=`<strong>Cato jubelt:</strong> Optime! <em>Aer purus est</em> – die Luft ist rein! Türchen ${td.day} öffnet sich!`;catoFinishTimer=setTimeout(()=>{stopCatoRaid();completeOpenDoor(td);},950);}
+        else{$("catoMsg").innerHTML=`<strong>Optime!</strong> ${esc(STOIC_QUOTES[Math.floor(Math.random()*STOIC_QUOTES.length)])}`;$("catoWaveBtn").style.display="inline-block";}
+      }
+      function startCatoRaid(opts){
+        stopCatoRaid();playSfx("catoAlarm");catoState={mode:opts.mode,door:opts.door||null,remaining:0,hits:0,seconds:60};
+        $("catoMouth").setAttribute("d","M19,21.5 Q23,19.5 27,21.5");$("catoWaveBtn").style.display="none";document.body.classList.add("cato-active");
+        const tEl=$("catoTimer");
+        if(opts.mode==="door"){$("catoMsg").innerHTML=`<strong>Cato Censorius:</strong> Halt, Marc! Erst den Qualm vernichten – <em>Ceterum censeo fumum esse delendum!</em>`;tEl.style.display="none";}
+        else{$("catoMsg").innerHTML=`<strong>🆘 Schmacht-Alarm!</strong> Atme ruhig &amp; vernichte allen Rauch in 60 Sekunden – <em>Ceterum censeo fumum esse delendum!</em>`;tEl.style.display="inline-block";tEl.textContent="⏱️ 60s";
+          catoCountdownId=setInterval(()=>{if(!catoState)return;catoState.seconds--;tEl.textContent=`⏱️ ${Math.max(0,catoState.seconds)}s`;if(catoState.seconds<=0){clearInterval(catoCountdownId);$("catoMsg").innerHTML=`<strong>60 Sekunden überstanden!</strong> ${esc(STOIC_QUOTES[Math.floor(Math.random()*STOIC_QUOTES.length)])}`;}},1000);}
+        spawnCatoWave(6+Math.floor(Math.random()*2));
+      }
+      $("catoWaveBtn").addEventListener("click",()=>{if(!catoState)return;$("catoWaveBtn").style.display="none";$("catoMouth").setAttribute("d","M19,21.5 Q23,19.5 27,21.5");spawnCatoWave(6+Math.floor(Math.random()*2));});
+      $("catoCancelBtn").addEventListener("click",stopCatoRaid);
+      $("emergencyBtn").addEventListener("click",()=>startCatoRaid({mode:"emergency"}));
+
+      function loadJson(k){try{const a=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(a)?a:[];}catch{return[];}}
+      function saveJson(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+      function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
+      function toUTC(y,m,d){return Date.UTC(y,m-1,d);}
+      function toRoman(n){const map=[[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let r="";for(const[v,s]of map)while(n>=v){r+=s;n-=v;}return r;}
+      function getEmblem(d){return d.day===24?"🎄":d.day===6?"🎅":d.day===17?"🏛️":d.day===21?"☀️":d.tier==="weekend"?"🕯️":d.tier==="laurel"?"🌿":"⭐";}
+      function getSFByDate(y,m,d){const[sy,sm,sd]=cfg.smokeFreeStartDate.split("-").map(Number);return Math.max(0,Math.floor((toUTC(y,m,d)-toUTC(sy,sm,sd))/86400000)+1);}
+      function calcSav(days){const eur=days*savCfg.packPriceEuro,bk=eur/savCfg.bookPriceEuro,wn=eur/savCfg.mulledWinePriceEuro;return{euro:eur.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" €",books:bk.toLocaleString("de-DE",{maximumFractionDigits:1}),wine:wn.toLocaleString("de-DE",{maximumFractionDigits:1}),bkV:bk,wnV:wn};}
+      function getBerlinNow(){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(new Date()),g=t=>parseInt(p.find(x=>x.type===t).value,10);let h=g("hour");if(h===24)h=0;return{year:g("year"),month:g("month"),day:g("day"),hour:h,minute:g("minute"),second:g("second")};}
+      function getMaxUnlockedDay(t){if(t.year<cfg.year)return 0;if(t.year>cfg.year)return 24;if(t.month<12)return 0;return Math.min(24,t.day);}
+      function getRankInfo(cnt){let idx=0;for(let i=0;i<CURSUS_RANKS.length;i++)if(cnt>=CURSUS_RANKS[i].min)idx=i;return{idx,rank:CURSUS_RANKS[idx]};}
+
+      function renderSenatorRoad(cnt,animateWalk){
+        const pct=Math.min(100,(cnt/24)*100),{idx,rank}=getRankInfo(cnt);
+        $("romeRankPill").textContent=`🏛️ ${rank.title} (${cnt}/24)`;$("bottomRankStat").innerHTML=`🏛️ Rang: <strong>${rank.title}</strong>`;
+        const b=$("senatorBubble");b.textContent=rank.bubble;b.classList.remove("pos-left","pos-mid","pos-right");b.classList.add(pct<=22?"pos-left":(pct>=72?"pos-right":"pos-mid"));
+        $("roadBeamFill").style.width=pct+"%";const w=$("senatorWrap");w.style.left=pct+"%";w.classList.toggle("is-triumph",cnt===24);$("senatorScaler").style.transform=`scale(${rank.scale})`;
+        if(animateWalk){w.classList.add("is-walking");clearTimeout(walkTimer);walkTimer=setTimeout(()=>w.classList.remove("is-walking"),1150);}
+        const mouth=idx===0?"M19,18.2 Q22,18.2 25,18.2":idx===1?"M18.5,17.2 Q22,19.4 25.5,17.2":idx<=3?"M18,16.6 Q22,20.5 26,16.6":idx<=6?"M17.5,16 Q22,21.5 26.5,16 Z":"M17,15.4 Q22,22.4 27,15.4 Z";
+        const tun=["#8a7256","#dcd4c4","#f5efe0","#f7f2e6","#faf5ea","#fcf8ee","#fffaf0","#8c1824"],str=["none","none","none","#b84040","#a82c2c","#8c1d40","#6d1440","#ffe3a3"],brd=["none","none","#d8b468","#e6c27a","#e6c27a","#f2ce7c","#ffe3a3","#ffe3a3"];
+        const aR=idx>=5?"M30,28 L39,18":(idx>=2?"M30,28 L34,35":"M30,28 L32,36"),aL=idx===7?"M14,28 L5,18":(idx>=6?"M14,28 L8,21":"M14,28 L11,36");
+        const hg=idx===1?`<path d="M15,12 Q22,1 29,12 Z" fill="#e8ddc5" stroke="#c9a86a"/>`:idx===6?`<path d="M14,10 Q22,5 30,10" fill="none" stroke="#ffd86b" stroke-width="2"/>`:idx===7?`<path d="M13,11 Q22,2 31,11" fill="none" stroke="#ffe3a3" stroke-width="2.6"/><circle cx="22" cy="5.5" r="2.2" fill="#fff3c4"/>`:"";
+        const acc=idx>=3&&idx<6?`<rect x="32" y="31" width="4" height="8" rx="1" fill="#f0d9a0" stroke="#9e7634" stroke-width=".7"/>`:idx===6?`<line x1="7" y1="16" x2="7" y2="46" stroke="#ffe3a3" stroke-width="2"/>`:"";
+        $("senatorSvg").innerHTML=`<line class="leg-l" x1="18" y1="44" x2="17" y2="54" stroke="#d9a577" stroke-width="3.2" stroke-linecap="round"/><line class="leg-r" x1="25" y1="44" x2="26" y2="54" stroke="#d9a577" stroke-width="3.2" stroke-linecap="round"/>${idx>=6?`<path d="M11,25 L6,44 L38,44 L33,25 Z" fill="${idx===7?"#6e101c":"#7d1b45"}" opacity=".9"/>`:""}<path d="M13,25 L31,25 L33,44 L11,44 Z" fill="${tun[idx]}" stroke="${brd[idx]}" stroke-width="1.1"/>${str[idx]!=="none"?`<path d="M19.5,25 L24.5,25 L26.5,44 L21.5,44 Z" fill="${str[idx]}"/>`:""}${idx>=5?`<circle cx="26" cy="28" r="1.8" fill="#ffe3a3"/>`:""}<path d="${aL}" stroke="#e3b68c" stroke-width="3" stroke-linecap="round"/><path d="${aR}" stroke="#e3b68c" stroke-width="3" stroke-linecap="round"/>${acc}<circle cx="22" cy="15" r="7.5" fill="#f0c39c"/><path d="M15,13 Q22,6 29,13" fill="#5e3d28"/>${hg}<circle cx="19.5" cy="14" r="1" fill="#1e2430"/><circle cx="24.5" cy="14" r="1" fill="#1e2430"/>${idx>=3?`<circle cx="17.2" cy="16.4" r="1.4" fill="rgba(230,90,90,.45)"/><circle cx="26.8" cy="16.4" r="1.4" fill="rgba(230,90,90,.45)"/>`:""}<path d="${mouth}" fill="${idx>=4?"#fff":"none"}" stroke="#5c2822" stroke-width="1.3" stroke-linecap="round"/>`;
+        const win=cnt===24;
+        $("romeGateSvg").innerHTML=`${win?`<circle cx="36" cy="42" r="35" fill="rgba(255,227,163,.24)"/>`:""}<rect x="6" y="18" width="60" height="58" rx="4" fill="#5d4c3b" stroke="#e6c27a" stroke-width="1.4"/><rect x="3" y="12" width="66" height="10" rx="2" fill="#78624b" stroke="#ffe3a3" stroke-width="1.2"/><text x="36" y="19.5" text-anchor="middle" font-family="Cinzel,serif" font-weight="800" font-size="6.5" fill="#ffe3a3">ROMA · SPQR</text><path d="M22,76 L22,46 A14,14 0 0,1 50,46 L50,76 Z" fill="${win?"#ffe3a3":"#121a28"}" stroke="#e6c27a" stroke-width="1.4"/>${win?`<text x="36" y="59" text-anchor="middle" font-size="14">🏆</text>`:""}`;
+        const sh=CURSUS_RANKS.map((r,i)=>`<div class="cursus-step ${i===idx?"current done":(i<idx?"done":"")}"><strong>${r.title}</strong>${r.sub}</div>`).join("");
+        $("cursusBarTop").innerHTML=sh;$("cursusBarBottom").innerHTML=sh;
+      }
+
+      function updateCountdown(t){
+        const el=$("countdownStat"),pad=n=>String(n).padStart(2,"0");
+        if(t.year<cfg.year||(t.year===cfg.year&&t.month<12)){
+          const dl=Math.round((toUTC(cfg.year,12,1)-toUTC(t.year,t.month,t.day))/86400000)-1;
+          el.innerHTML=`⏳ 1. Türchen in <strong>${Math.max(0,dl)}T ${pad(23-t.hour)}:${pad(59-t.minute)}:${pad(59-t.second)}</strong>`;
+        } else if(t.year===cfg.year&&t.month===12&&t.day<24){
+          el.innerHTML=`🕰️ Türchen ${t.day+1} in <strong>${pad(23-t.hour)}:${pad(59-t.minute)}:${pad(59-t.second)}</strong>`;
+        } else { el.innerHTML=`🎄 <strong>Alle 24 Türchen</strong> sind offen!`; }
+      }
+
+      function renderAll(today){
+        const maxU=getMaxUnlockedDay(today),validOpened=openedDays.filter(d=>d<=maxU),cnt=validOpened.length;
+        const pH=`🌿 <strong>${cnt} / 24</strong> Türchen gefeiert`;$("progressStat").innerHTML=pH;$("bottomProgressStat").innerHTML=pH;
+        const sf=getSFByDate(today.year,today.month,today.day);
+        const sfH=sf===0?`🚭 Noch <strong>0 Tage</strong> Verzicht (0,00 €)`:`🚭 <strong>${sf} ${sf===1?"Tag":"Tage"}</strong> ohne Zigarettenschachtel`;
+        $("adventDaysStat").innerHTML=sfH;$("bottomAdventDaysStat").innerHTML=sfH;
+        const sav=calcSav(sf),bL=sav.bkV===1?"Gutes Buch fürs Studium":"Gute Bücher fürs Studium",wL=sav.wnV===1?"Alkoholfreie Glühweintasse auf dem Markt":"Alkoholfreie Glühweintassen auf dem Markt";
+        $("savingsBasis").textContent=`Basis: 1 Schachtel/Tag (9,00 €) · Buch 18 € · Alkoholfreier Glühwein 4,50 €`;
+        ["saveEuro","bottomSaveEuro"].forEach(i=>$(i).textContent=sav.euro);["saveBooks","bottomSaveBooks"].forEach(i=>$(i).textContent=sav.books);["saveBooksLbl","bottomSaveBooksLbl"].forEach(i=>$(i).textContent=bL);["saveWine","bottomSaveWine"].forEach(i=>$(i).textContent=sav.wine);["saveWineLbl","bottomSaveWineLbl"].forEach(i=>$(i).textContent=wL);
+
+        const todayBtn=$("todayBtn");
+        if(today.year===cfg.year&&today.month===12&&today.day>=1&&today.day<=24){
+          todayBtn.style.display="inline-flex";
+          todayBtn.textContent=validOpened.includes(today.day)?`✨ Heutiges Türchen (${today.day}. Dez) ansehen`:`✨ Heutiges Türchen (${today.day}. Dezember) öffnen`;
+          todayBtn.onclick=()=>{const d=doors.find(x=>x.day===today.day);if(!d)return;if(validOpened.includes(d.day))openDoor(d);else startCatoRaid({mode:"door",door:d});};
+        }else{todayBtn.style.display="none";}
+
+        const ts=toUTC(today.year,today.month,today.day),litC=cfg.adventSundays.filter(s=>ts>=toUTC(s.year,s.month,s.day)).length;
+        $("wreathLabel").textContent=litC===0?"Adventskranz (0 Kerzen)":`${litC}. Advent (${litC} ${litC===1?"Kerze":"Kerzen"})`;
+        const xs=[28,56,84,112],ys=[46,38,38,46];let cs="";
+        for(let i=0;i<4;i++){const l=i<litC,x=xs[i],y=ys[i];cs+=`<rect x="${x-6}" y="${y}" width="12" height="34" rx="3" fill="${l?"#b83232":"#6c2c30"}" stroke="#e6c27a" stroke-width="0.9"/>`;if(l)cs+=`<path d="M${x} ${y-19} C${x+4} ${y-12} ${x+4} ${y-6} ${x} ${y-6} C${x-4} ${y-6} ${x-4} ${y-12} ${x} ${y-19}Z" fill="#ffbe3b"/>`;}
+        $("wreathSvg").innerHTML=`<ellipse cx="70" cy="84" rx="54" ry="20" fill="#1b4d38" stroke="#2f7d5b" stroke-width="2"/>${cs}`;
+
+        let ls=`<circle cx="60" cy="62" r="42" fill="none" stroke="rgba(230,194,122,.22)" stroke-width="1.5"/>`,idx=0;
+        for(const side of["L","R"])for(let i=0;i<12;i++){idx++;const t=i/11,ang=side==="L"?116+t*130:64-t*130,th=side==="L"?(ang-180)+(i%2===0?14:-16):ang+(i%2===0?-14:16),rad=ang*Math.PI/180,x=(60+42*Math.cos(rad)).toFixed(1),y=(62+42*Math.sin(rad)).toFixed(1);ls+=`<path d="M0,0 C3.5,-4 3.5,-9 0,-13 C-3.5,-9 -3.5,-4 0,0 Z" transform="translate(${x},${y}) rotate(${th.toFixed(1)})" fill="${idx<=cnt?"#f5ce78":"rgba(180,195,210,.18)"}"/>`;}
+        ls+=`<text x="60" y="67" text-anchor="middle" font-family="Cinzel,serif" font-weight="800" font-size="17" fill="#ffe3a3">${cnt}/24</text>`;
+        $("laurelSvg").innerHTML=ls;
+
+        const changed=cnt!==prevCount;prevCount=cnt;renderSenatorRoad(cnt,changed);
+        const grid=$("doorGrid");grid.innerHTML="";
+        DOOR_ORDER.forEach(num=>{
+          const door=doors.find(d=>d.day===num),unl=door.day<=maxU,opn=validOpened.includes(door.day),isT=today.year===cfg.year&&today.month===12&&today.day===door.day,hi=door.tier!=="standard"&&door.tier!=="laurel";
+          const card=document.createElement("div");card.className="door-card"+(opn?" is-opened":"")+(!unl?" is-locked":"")+(isT&&!opn?" is-today":"")+(hi?" hi":"");card.dataset.tier=door.tier;
+          const rib=door.day===24?"🎄":door.day===6?"🎅":door.day===17?"🏛️":door.tier==="weekend"?"🕯️":"";
+          card.innerHTML=`<div class="door-inside"><div class="inside-top">${getEmblem(door)} Tag ${door.day}</div><div class="inside-quote">„${esc(door.latin)}“</div><div class="inside-replay">Nochmal ansehen ✨</div></div><div class="door-front">${rib?`<span class="door-corner-ribbon">${rib}</span>`:""}<div class="door-num">${door.day}</div><div class="door-roman">${toRoman(door.day)}</div><div class="door-status-pill">${unl?(isT?"Heute öffnen!":"Jetzt öffnen"):`🔒 ${door.day}. Dez`}</div><div class="wax-seal">SPQR</div></div>`;
+          card.addEventListener("click",()=>{
+            const nowB=getBerlinNow(),nowMax=getMaxUnlockedDay(nowB);
+            if(door.day>nowMax){card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");showToast(`Patientia, Marc! Türchen ${door.day} öffnet sich erst am ${door.day}. Dezember ${cfg.year}.`);return;}
+            if(openedDays.includes(door.day))openDoor(door);else startCatoRaid({mode:"door",door});
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      function completeOpenDoor(door){
+        const nowB=getBerlinNow(),maxU=getMaxUnlockedDay(nowB);if(door.day>maxU)return;
+        const oldR=getRankInfo(openedDays.filter(d=>d<=maxU).length).idx;
+        if(!openedDays.includes(door.day)){openedDays.push(door.day);saveJson(STORAGE_KEY,openedDays);}
+        const newR=getRankInfo(openedDays.filter(d=>d<=maxU).length).idx;
+        renderAll(nowB);if(newR>oldR)setTimeout(()=>playSfx("rankUp"),350);setTimeout(()=>openDoor(door),280);
+      }
+      function showToast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),3200);}
+
+      function openDoor(door){
+        activeDoor=door;clearBreathe();playSfx("doorOpen");
+        const sf=getSFByDate(cfg.year,12,door.day),sav=calcSav(sf);
+        $("mBadge").textContent=door.badge;$("mEmblem").textContent=getEmblem(door);$("mTitle").textContent=door.title;
+        $("mSmokePill").textContent=`🏆 ${door.day}. Dezember · ${sf}. Tag ohne Zigarettenschachtel!`;$("mSmokeText").textContent=door.smokeFreeMessage;
+        $("mSavingsLine").innerHTML=`💰 Ersparnis (bei ${sf} Verzicht-${sf===1?"Tag":"Tagen"}): <strong>${sav.euro}</strong> — entspricht <strong>${sav.books} guten Büchern</strong> oder <strong>${sav.wine} alkoholfreien Glühweintassen</strong>!`;
+        $("mLatin").textContent=`„${door.latin}“`;$("mLatinTrans").textContent=door.latinTranslation;
+        const box=$("mBonusBox"),b=door.bonus;
+        if(b.type==="quiz"){
+          const L=["A","B","C"],solved=solvedQuizzes.includes(door.day);
+          box.innerHTML=`<div class="bonus-label">🏛️ Historisches Mini-Quiz</div><div class="bonus-question">${esc(b.question)}</div><div class="quiz-options">${b.options.map((o,i)=>`<button type="button" class="quiz-opt ${solved&&i===b.correctIndex?"is-correct":""}" data-idx="${i}"><strong>${L[i]})</strong> ${esc(o)}</button>`).join("")}</div><div class="quiz-feedback" id="quizFeedback">${solved?"✅ "+esc(b.explanation):""}</div>`;
+          box.querySelectorAll(".quiz-opt").forEach(btn=>btn.addEventListener("click",()=>{const i=parseInt(btn.dataset.idx,10),fb=$("quizFeedback");if(i===b.correctIndex){box.querySelectorAll(".quiz-opt").forEach(o=>o.classList.remove("is-wrong"));btn.classList.add("is-correct");fb.textContent="✅ "+b.explanation;if(!solvedQuizzes.includes(door.day)){solvedQuizzes.push(door.day);saveJson(QUIZ_KEY,solvedQuizzes);}playSfx("quizRight");}else{btn.classList.add("is-wrong");fb.textContent="Eheu – knapp daneben! Versuch's noch einmal.";playSfx("quizWrong");}}));
+        }else if(b.type==="breathe"){
+          box.innerHTML=`<div class="bonus-label">${esc(b.label)}</div><div class="bonus-question">${esc(b.title)}</div><p style="font-size:.88rem;color:#e8dfd0;line-height:1.45;margin-bottom:10px;">${esc(b.text)}</p><div class="breathe-wrap"><div class="breathe-circle" id="breatheCircle">Bereit</div><button type="button" class="btn-secondary" id="breatheStartBtn">🌬️ Atemübung starten</button></div>`;
+          $("breatheStartBtn").addEventListener("click",startBreathing);
+        }else if(b.type==="oracle"){
+          box.innerHTML=`<div class="bonus-label">${esc(b.label)}</div><div class="bonus-question">${esc(b.title)}</div><p style="font-size:.88rem;color:#e8dfd0;line-height:1.45;margin-bottom:10px;">${esc(b.text)}</p><button type="button" class="btn-secondary" id="oracleBtn">🔮 Orakel befragen</button><div class="quiz-feedback" id="oracleOut" style="font-style:italic;"></div>`;
+          $("oracleBtn").addEventListener("click",()=>{$("oracleOut").textContent=ORACLE_LINES[Math.floor(Math.random()*ORACLE_LINES.length)];playSfx("quizRight");});
+        }else{box.innerHTML=`<div class="bonus-label">${esc(b.label)}</div><div class="bonus-question">${esc(b.title)}</div><p style="font-size:.89rem;color:#eee6d6;line-height:1.5;">${esc(b.text)}</p>`;}
+        $("mPrintBtn").style.display=door.day===24?"inline-block":"none";$("modalOverlay").classList.add("open");startFX(door.anim);
+      }
+
+      function clearBreathe(){if(breatheTimer){clearTimeout(breatheTimer);breatheTimer=null;}}
+      function startBreathing(){
+        clearBreathe();const c=$("breatheCircle"),btn=$("breatheStartBtn");if(!c||!btn)return;btn.disabled=true;let r=0;
+        (function step(){if(r>=3){c.style.transform="scale(1)";c.textContent="Optime! ✓";btn.disabled=false;playSfx("quizRight");return;}r++;c.textContent="Einatmen…";c.style.transform="scale(1.38)";playSfx("breatheCue","in");
+          breatheTimer=setTimeout(()=>{c.textContent="Halten…";playSfx("breatheCue","hold");breatheTimer=setTimeout(()=>{c.textContent="Ausatmen…";c.style.transform="scale(.92)";playSfx("breatheCue","out");breatheTimer=setTimeout(step,4000);},2500);},3800);})();
+      }
+      function printCertificate(){const d=getSFByDate(cfg.year,12,24),s=calcSav(d);$("printCert").innerHTML=`<p style="letter-spacing:.2em;text-transform:uppercase;">Senatus Populusque Adventus · 24. Dezember ${cfg.year}</p><h2>Corona Triumphalis</h2><p>Diese Sieges-Urkunde feiert feierlich, dass</p><p style="font-size:24pt;font-weight:bold;color:#7a1d1d;">${esc(cfg.recipientName)}</p><p>vom 1. Advent bis Heiligabend insgesamt <strong>${d} Tage rauchfrei</strong> geblieben ist und alle <strong>24 Adventstürchen</strong> als Triumphator gemeistert hat!</p><div class="cert-stats">💰 <strong>${s.euro}</strong> gespart · 📚 <strong>${s.books} gute Bücher</strong> · 🍷 <strong>${s.wine} alkoholfreie Glühweintassen</strong></div><div class="cert-latin">„Veni, vidi, non fumavi – Palma victoriae tua est!“</div><p>Frohe Weihnachten!</p>`;window.print();}
+      function closeModal(){clearBreathe();$("modalOverlay").classList.remove("open");stopFX();}
+      function stopFX(){if(fxFrame)cancelAnimationFrame(fxFrame);fxFrame=null;const c=$("fxCanvas");c.getContext("2d").clearRect(0,0,c.width,c.height);}
+      function startFX(mode){
+        stopFX();const c=$("fxCanvas"),ctx=c.getContext("2d");let w=c.width=innerWidth,h=c.height=innerHeight;
+        const ps=[],rs=[],pals={snowfall:["#fff","#ffe3a3","#b8dcff"],laurel:["#e6c27a","#ffe3a3","#70c492"],hearth:["#ff9642","#ff5938","#ffd27a"],weekend:["#ffe3a3","#d94a43","#4eb889","#fff"],nikolaus:["#e83c38","#ffe3a3","#fff","#f5a623"],saturnalia:["#ffd369","#f5a623","#d97b29"],finale:["#ffe3a3","#e84848","#5cd69a","#78b8ff","#fff"]},pal=pals[mode]||pals.snowfall;
+        const burst=(x,y,cnt,sp=1)=>{for(let i=0;i<cnt;i++){const a=Math.random()*6.28,v=(1.5+Math.random()*5)*sp;ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.2,sz:3+Math.random()*4,col:pal[i%pal.length],life:1,dec:.009+Math.random()*.008,sh:mode==="laurel"?"leaf":(mode==="weekend"||mode==="nikolaus"?"rect":"circle"),rot:Math.random()*6,vr:(Math.random()-.5)*.16});}};
+        burst(w*.5,h*.35,mode==="finale"?95:55,1.15);let tick=0;
+        (function loop(){
+          tick++;ctx.clearRect(0,0,w,h);
+          if(tick%5===0&&ps.length<200){const up=mode==="hearth"||mode==="saturnalia";ps.push({x:Math.random()*w,y:up?h+10:-10,vx:(Math.random()-.5)*1.4,vy:up?-(1.5+Math.random()*2):(1.3+Math.random()*2),sz:3+Math.random()*4,col:pal[Math.floor(Math.random()*pal.length)],life:1,dec:.0045,sh:mode==="laurel"?"leaf":"circle",rot:0,vr:.06});}
+          if(mode==="finale"&&tick%40===0)rs.push({x:w*(.2+Math.random()*.6),y:h,vy:-10,ty:h*.25});
+          for(let i=rs.length-1;i>=0;i--){const r=rs[i];r.y+=r.vy;ctx.beginPath();ctx.arc(r.x,r.y,3,0,6.28);ctx.fillStyle="#ffe3a3";ctx.fill();if(r.y<=r.ty){burst(r.x,r.y,60,1.2);rs.splice(i,1);}}
+          for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.x+=p.vx;p.y+=p.vy;if(mode!=="hearth"&&mode!=="saturnalia")p.vy+=.03;p.rot+=p.vr;p.life-=p.dec;if(p.life<=0){ps.splice(i,1);continue;}ctx.save();ctx.globalAlpha=p.life;ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.col;if(p.sh==="rect")ctx.fillRect(-p.sz,-p.sz/2,p.sz*2,p.sz);else if(p.sh==="leaf"){ctx.beginPath();ctx.ellipse(0,0,p.sz*1.4,p.sz*.65,0,0,6.28);ctx.fill();}else{ctx.beginPath();ctx.arc(0,0,p.sz*.65,0,6.28);ctx.fill();}ctx.restore();}
+          fxFrame=requestAnimationFrame(loop);
+        })();
+      }
+      (function snow(){
+        const c=$("snowCanvas"),ctx=c.getContext("2d");let w=0,h=0;const fl=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.2,sp:.35+Math.random()*.65}));
+        const rs=()=>{w=c.width=innerWidth;h=c.height=innerHeight;};addEventListener("resize",rs);rs();
+        (function lp(){ctx.clearRect(0,0,w,h);fl.forEach(f=>{f.y+=f.sp/h*1.4;if(f.y>1)f.y=-.02;ctx.beginPath();ctx.arc(f.x*w,f.y*h,f.r,0,6.28);ctx.fillStyle="rgba(255,255,255,.55)";ctx.fill();});requestAnimationFrame(lp);})();
+      })();
+
+      function tickClock(){const today=getBerlinNow(),key=`${today.year}-${today.month}-${today.day}`;if(key!==lastDateKey){lastDateKey=key;renderAll(today);}updateCountdown(today);}
+      addEventListener("resize",()=>{if((innerWidth<720)!==M&&!catoState)buildWinterScene();});
+
+      $("scrollTopBtn").addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
+      $("modalClose").addEventListener("click",closeModal);$("mDone").addEventListener("click",closeModal);
+      $("mReplay").addEventListener("click",()=>{if(activeDoor){playSfx("doorOpen");startFX(activeDoor.anim);}});
+      $("mPrintBtn").addEventListener("click",printCertificate);
+      $("modalOverlay").addEventListener("click",e=>{if(e.target.id==="modalOverlay")closeModal();});
+      addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+      tickClock();setInterval(tickClock,1000);
+    }
+
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startCalendar);else startCalendar();
+  </script>
+</body>
+</html>
